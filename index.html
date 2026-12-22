@@ -183,6 +183,101 @@
   <meta name="apple-mobile-web-app-title" content="Клик-Док">
 </head>
 <body>
+<!-- KLIK-DOC RU/KZ + EASY FILL -->
+<div id="kd-helper" style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f172a;color:#fff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;border-bottom:1px solid rgba(255,255,255,.12)">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <strong style="letter-spacing:.2px">Клик-Док</strong>
+    <button type="button" id="kd-lang-ru" style="padding:5px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600">RU</button>
+    <button type="button" id="kd-lang-kz" style="padding:5px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600">ҚАЗ</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button type="button" id="kd-paste-btn" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;cursor:pointer">Вставить реквизиты строкой</button>
+    <button type="button" id="kd-preset-roof" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;cursor:pointer">+ Шатыр / Кровля</button>
+  </div>
+</div>
+<script>
+(function(){
+  const dict = {
+    kz: {
+      "Заполнение": "Толтыру",
+      "Счёт на оплату": "Төлем шоты",
+      "АВР (Р-1)": "Орындалған жұмыс актісі (Р-1)",
+      "КС-3 (СМР)": "КС-3 (ҚМЖ)",
+      "Форма №2 (СМР)": "№2 нысан (ҚМЖ)",
+      "1. Подрядчик / Поставщик": "1. Мердігер / Жеткізуші",
+      "2. Заказчик и объект": "2. Тапсырыс беруші және нысан",
+      "3. Позиции работ / услуг": "3. Жұмыс / қызмет түрлері",
+      "Сохранить мои реквизиты": "Деректерімді сақтау",
+      "Очистить черновик": "Нобайды тазалау",
+      "Обновить без кэша": "Кэшсіз жаңарту",
+      "Открыть кабинет": "Кабинетті ашу"
+    }
+  };
+  const origText = new WeakMap();
+  function setLang(lang){
+    localStorage.setItem("kd_lang", lang);
+    document.getElementById("kd-lang-ru").style.background = lang==="ru" ? "#2563eb" : "#334155";
+    document.getElementById("kd-lang-ru").style.color = "#fff";
+    document.getElementById("kd-lang-kz").style.background = lang==="kz" ? "#2563eb" : "#334155";
+    document.getElementById("kd-lang-kz").style.color = "#fff";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while((n = walker.nextNode())){
+      if(!n.parentElement || n.parentElement.closest("#kd-helper")) continue;
+      const raw = n.nodeValue.trim();
+      if(!raw) continue;
+      if(!origText.has(n)) origText.set(n, n.nodeValue);
+      const base = origText.get(n).trim();
+      if(lang==="kz" && dict.kz[base]){
+        n.nodeValue = origText.get(n).replace(base, dict.kz[base]);
+      } else if(lang==="ru"){
+        n.nodeValue = origText.get(n);
+      }
+    }
+  }
+  document.getElementById("kd-lang-ru").onclick = () => setLang("ru");
+  document.getElementById("kd-lang-kz").onclick = () => setLang("kz");
+
+  // Автоподстановка БИН/ИИН (12 цифр) и IBAN (KZ...) из одной вставленной строки
+  document.getElementById("kd-paste-btn").onclick = async () => {
+    const lang = localStorage.getItem("kd_lang") || "ru";
+    const txt = prompt(lang==="kz"
+      ? "БИН/ИИН, атауы, KZ... шотты бір жолға қойыңыз:"
+      : "Вставьте одной строкой название, БИН/ИИН, KZ... счёт, БИК:");
+    if(!txt) return;
+    const bin = (txt.match(/\b\d{12}\b/) || [""])[0];
+    const iban = (txt.match(/KZ[0-9A-Z]{18}/i) || [""])[0].toUpperCase();
+    const bik = (txt.match(/\b[A-Z]{6}[A-Z0-9]{2,5}\b/) || [""])[0];
+    const inputs = [...document.querySelectorAll("input")];
+    inputs.forEach(inp => {
+      const ph = (inp.placeholder || "").toLowerCase();
+      const lbl = (inp.labels?.[0]?.innerText || "").toLowerCase();
+      if(bin && (ph.includes("12") || lbl.includes("бин"))) { inp.value = bin; inp.dispatchEvent(new Event("input",{bubbles:true})); }
+      if(iban && (ph.includes("kz") || lbl.includes("иик"))) { inp.value = iban; inp.dispatchEvent(new Event("input",{bubbles:true})); }
+      if(bik && (ph.includes("hsbk") || lbl.includes("бик"))) { inp.value = bik; inp.dispatchEvent(new Event("input",{bubbles:true})); }
+    });
+  };
+
+  // Быстрый пресет для кровли / снега
+  document.getElementById("kd-preset-roof").onclick = () => {
+    const addBtn = [...document.querySelectorAll("button")].find(b => /добавить строку/i.test(b.textContent));
+    if(addBtn) addBtn.click();
+    setTimeout(() => {
+      const rows = [...document.querySelectorAll("input")].filter(i => /наименование|жұмыс|работ/i.test(i.placeholder || ""));
+      const last = rows[rows.length - 1];
+      if(last){
+        const isKz = (localStorage.getItem("kd_lang") || "ru") === "kz";
+        last.value = isKz ? "Шатырды диагностикалау / жөндеу" : "Диагностика / ремонт кровли";
+        last.dispatchEvent(new Event("input",{bubbles:true}));
+      }
+    }, 120);
+  };
+
+  const savedLang = localStorage.getItem("kd_lang") || "ru";
+  if(savedLang === "kz") setTimeout(() => setLang("kz"), 250);
+})();
+</script>
+
   <header>
     <div class="head-in">
       <h1>СМР Кабинет (Р-1 · КС-3 · Ф-2 · Счёт)</h1>
