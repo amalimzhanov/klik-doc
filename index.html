@@ -182,198 +182,50 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Клик-Док">
   <meta name="google" content="notranslate">
+<style id="kd-layout-fix">
+  *, *::before, *::after { box-sizing: border-box; }
+  .sheet, .doc, .page, .print-area, .form-wrap, main, .container {
+    max-width: 100% !important;
+  }
+  table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  th, td {
+    word-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  #kd-bar {
+    position: sticky; top: 0; z-index: 9999;
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: #0f172a; color: #fff;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
+  }
+  #kd-bar button {
+    padding: 4px 10px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600;
+  }
+</style>
 </head>
 <body>
-<!-- KLIK-DOC RU/KZ + EASY FILL -->
-<div id="kd-helper" style="position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f172a;color:#fff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;border-bottom:1px solid rgba(255,255,255,.12)">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <strong id="kd-brand">Клик-Док</strong>
-    <button type="button" id="kd-lang-ru" style="padding:5px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600">RU</button>
-    <button type="button" id="kd-lang-kz" style="padding:5px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600">ҚАЗ</button>
+<div id="kd-bar" class="notranslate" translate="no">
+  <div style="display:flex;gap:6px;align-items:center">
+    <strong>Клик-Док</strong>
+    <span style="opacity:.75;font-size:12px">Бланки РК (RU)</span>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <button type="button" id="kd-paste-btn" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;cursor:pointer">Вставить реквизиты строкой</button>
-    <button type="button" id="kd-preset-roof" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;cursor:pointer">+ Шатыр / Кровля</button>
-  </div>
+  <button type="button" id="kd-reload" style="background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,.25)">Обновить без кэша</button>
 </div>
 <script>
 (function(){
-  const KZ = {
-    "Клик-Док": "Клик-Док",
-    "Вставить реквизиты строкой": "Деректемелерді бір жолмен қою",
-    "+ Шатыр / Кровля": "+ Шатыр / Жабын",
-    "Заполнение": "Толтыру",
-    "Счёт на оплату": "Төлем шоты",
-    "АВР (Р-1)": "Орындалған жұмыс актісі (Р-1)",
-    "КС-3 (СМР)": "КС-3 (ҚМЖ)",
-    "Форма №2 (СМР)": "№2 нысан (ҚМЖ)",
-    "Данные и резервная копия": "Деректер және сақтық көшірме",
-    "Экспорт всех данных (JSON)": "Барлық деректі экспорттау (JSON)",
-    "Импорт из JSON": "JSON-нан импорттау",
-    "Очистить черновик": "Нобайды тазалау",
-    "Обновить без кэша": "Кэшсіз жаңарту",
-    "1. Подрядчик / Поставщик": "1. Мердігер / Жеткізуші",
-    "Сохранённые исполнители": "Сақталған орындаушылар",
-    "— выбрать сохранённого исполнителя —": "— сақталған орындаушыны таңдау —",
-    "Наименование (ТОО / ИП)": "Атауы (ЖШС / ЖК)",
-    "Введите наименование": "Атауын енгізіңіз",
-    "БИН / ИИН (12 цифр)": "БСН / ЖСН (12 цифр)",
-    "12 цифр": "12 цифр",
-    "Адрес": "Мекенжай",
-    "Город, улица, дом": "Қала, көше, үй",
-    "Банк бенефициара": "Бенефициар банкі",
-    "Название банка": "Банк атауы",
-    "ИИК (KZ...)": "ЖСК (KZ...)",
-    "БИК (всегда заглавными)": "БСК (әрқашан бас әріппен)",
-    "НАПРИМЕР: HSBKKZKX": "МЫСАЛЫ: HSBKKZKX",
-    "КБе / КНП (для счёта)": "ТКН / ТМК (шот үшін)",
-    "Должность руководителя (для Р-1)": "Басшының лауазымы (Р-1 үшін)",
-    "ФИО / инициалы подписанта": "Қол қоюшының ТАӘ / инициалдары",
-    "Должность и ФИО (справочно)": "Лауазымы және ТАӘ (анықтама үшін)",
-    "НДС": "ҚҚС",
-    "Без НДС (0%)": "ҚҚС-сыз (0%)",
-    "Принимающая сторона в КС-3 / Ф-2": "КС-3 / №2 нысандағы қабылдаушы тарап",
-    "Заказчик (прямой договор)": "Тапсырыс беруші (тікелей шарт)",
-    "Выводить разбивку НДС отдельной суммой": "ҚҚС бөлінісін жеке сомамен көрсету",
-    "2. Заказчик и объект": "2. Тапсырыс беруші және нысан",
-    "Сохранённые заказчики": "Сақталған тапсырыс берушілер",
-    "— выбрать сохранённого заказчика —": "— сақталған тапсырыс берушіні таңдау —",
-    "Наименование заказчика": "Тапсырыс берушінің атауы",
-    "Введите заказчика": "Тапсырыс берушіні енгізіңіз",
-    "БИН / ИИН заказчика (12 цифр)": "Тапсырыс берушінің БСН / ЖСН (12 цифр)",
-    "Адрес заказчика": "Тапсырыс берушінің мекенжайы",
-    "Наименование объекта": "Нысанның атауы",
-    "ЖК / Адрес объекта": "ТК / Нысан мекенжайы",
-    "Договор № (пусто — без договора)": "Шарт № (бос — шартсыз)",
-    "Например: 1": "Мысалы: 1",
-    "Дата договора": "Шарт күні",
-    "Номер документа (Р-1 / Счёт)": "Құжат нөмірі (Р-1 / Шот)",
-    "Дата составления": "Жасалған күні",
-    "Отчётный месяц / год (КС-3, Ф-2)": "Есепті ай / жыл (КС-3, №2 нысан)",
-    "декабрь 2026 года": "2026 жылғы желтоқсан",
-    "3. Позиции работ / услуг": "3. Жұмыс / қызмет түрлері",
-    "Код (для счёта)": "Код (шот үшін)",
-    "Код позиции": "Жол коды",
-    "Наименование работ / услуг": "Жұмыс / қызмет атауы",
-    "Ед. изм.": "Өлш. бірл.",
-    "Кол-во": "Саны",
-    "Цена за ед., ₸": "Бірлік бағасы, ₸",
-    "Ранее (кол-во, для Ф-2)": "Бұрын (саны, №2 нысан үшін)",
-    "Удалить": "Өшіру",
-    "+ Добавить строку": "+ Жол қосу",
-    "Проставить пустые коды": "Бос кодтарды қою",
-    "Сохранить мои реквизиты": "Деректерімді сақтау",
-    "Открыть Форму Р-1 →": "Р-1 нысанын ашу →",
-    "Открыть АВР (Р-1) →": "АВР (Р-1) ашу →",
-    "4. История документов (для текущей пары БИН)": "4. Құжаттар тарихы (ағымдағы БСН жұбы үшін)",
-    "История пуста. Следующий номер: 1.": "Тарих бос. Келесі нөмір: 1.",
-    "Зафиксировать документ в истории (следующий номер +1)": "Құжатты тарихқа бекіту (келесі нөмір +1)",
-    "Доступ к Клик-Док": "Клик-Док жүйесіне кіру",
-    "Открыть кабинет →": "Кабинетті ашу →"
-  };
-
-  const origText = new WeakMap();
-  const origPh = new WeakMap();
-
-  function norm(s){ return (s || "").replace(/\s+/g, " ").trim(); }
-
-  function translateNode(node, lang){
-    if(node.nodeType === 3){
-      const el = node.parentElement;
-      if(!el || el.closest("#kd-helper") || ["SCRIPT","STYLE"].includes(el.tagName)) return;
-      if(!origText.has(node)) origText.set(node, node.nodeValue);
-      const raw = origText.get(node);
-      const key = norm(raw);
-      if(!key) return;
-      if(lang === "kz"){
-        if(KZ[key]) node.nodeValue = raw.replace(key, KZ[key]);
-        else if(/^Сборка v/i.test(key)) node.nodeValue = raw.replace(/Сборка/i, "Құрастыру");
-        else if(/^Исполнитель:/i.test(key)) node.nodeValue = raw.replace("Исполнитель:", "Орындаушы:").replace("Заказчик:", "Тапсырыс беруші:");
-      } else {
-        node.nodeValue = raw;
-      }
-    } else if(node.nodeType === 1){
-      if(node.closest("#kd-helper")) return;
-      if("placeholder" in node && node.placeholder){
-        if(!origPh.has(node)) origPh.set(node, node.placeholder);
-        const rawPh = origPh.get(node);
-        const kPh = norm(rawPh);
-        node.placeholder = (lang === "kz" && KZ[kPh]) ? KZ[kPh] : rawPh;
-      }
+  const btn = document.getElementById("kd-reload");
+  if(btn) btn.onclick = async () => {
+    if("caches" in window){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
     }
-  }
-
-  function applyLang(lang){
-    localStorage.setItem("kd_lang", lang);
-    document.documentElement.lang = lang === "kz" ? "kk" : "ru";
-    const ruBtn = document.getElementById("kd-lang-ru");
-    const kzBtn = document.getElementById("kd-lang-kz");
-    ruBtn.style.background = lang === "ru" ? "#2563eb" : "#334155";
-    ruBtn.style.color = "#fff";
-    kzBtn.style.background = lang === "kz" ? "#2563eb" : "#334155";
-    kzBtn.style.color = "#fff";
-    document.getElementById("kd-paste-btn").textContent = lang === "kz" ? KZ["Вставить реквизиты строкой"] : "Вставить реквизиты строкой";
-    document.getElementById("kd-preset-roof").textContent = lang === "kz" ? KZ["+ Шатыр / Кровля"] : "+ Шатыр / Кровля";
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-    let n;
-    while((n = walker.nextNode())) translateNode(n, lang);
-  }
-
-  document.getElementById("kd-lang-ru").onclick = () => applyLang("ru");
-  document.getElementById("kd-lang-kz").onclick = () => applyLang("kz");
-
-  document.getElementById("kd-paste-btn").onclick = () => {
-    const lang = localStorage.getItem("kd_lang") || "ru";
-    const txt = prompt(lang === "kz"
-      ? "Атауын, 12 цифр БСН/ЖСН, KZ... шот пен БСК-ны бір жолға қойыңыз:"
-      : "Вставьте одной строкой название, БИН/ИИН (12 цифр), KZ... счёт и БИК:");
-    if(!txt) return;
-    const bin = (txt.match(/\b\d{12}\b/) || [""])[0];
-    const iban = (txt.match(/KZ[0-9A-Z]{18}/i) || [""])[0].toUpperCase();
-    const bik = (txt.match(/\b[A-Z]{6}[A-Z0-9]{2,5}\b/) || [""])[0];
-    document.querySelectorAll("input").forEach(inp => {
-      const meta = ((inp.placeholder || "") + " " + (inp.labels?.[0]?.innerText || "")).toLowerCase();
-      const setVal = v => { inp.value = v; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.dispatchEvent(new Event("change",{bubbles:true})); };
-      if(bin && (meta.includes("12") || meta.includes("бин") || meta.includes("бсн"))) setVal(bin);
-      if(iban && (meta.includes("kz") || meta.includes("иик") || meta.includes("жск"))) setVal(iban);
-      if(bik && (meta.includes("hsbk") || meta.includes("бик") || meta.includes("бск"))) setVal(bik);
-    });
+    location.replace(location.pathname + "?v=" + Date.now());
   };
-
-  document.getElementById("kd-preset-roof").onclick = () => {
-    const addBtn = [...document.querySelectorAll("button")].find(b => /добавить строку|жол қосу/i.test(b.textContent));
-    if(addBtn) addBtn.click();
-    setTimeout(() => {
-      const rows = [...document.querySelectorAll("input")].filter(i => /наименование|жұмыс|работ|атау/i.test(i.placeholder || ""));
-      const last = rows[rows.length - 1];
-      if(last){
-        const isKz = (localStorage.getItem("kd_lang") || "ru") === "kz";
-        last.value = isKz ? "Шатырды диагностикалау / жөндеу" : "Диагностика / ремонт кровли";
-        last.dispatchEvent(new Event("input",{bubbles:true}));
-      }
-      applyLang(localStorage.getItem("kd_lang") || "ru");
-    }, 120);
-  };
-
-  const obs = new MutationObserver(muts => {
-    const lang = localStorage.getItem("kd_lang") || "ru";
-    if(lang !== "kz") return;
-    for(const m of muts){
-      m.addedNodes.forEach(n => {
-        translateNode(n, "kz");
-        if(n.querySelectorAll) n.querySelectorAll("*").forEach(el => {
-          translateNode(el, "kz");
-          el.childNodes.forEach(ch => { if(ch.nodeType === 3) translateNode(ch, "kz"); });
-        });
-      });
-    }
-  });
-  obs.observe(document.body, {childList:true, subtree:true});
-
-  const saved = localStorage.getItem("kd_lang") || "ru";
-  applyLang(saved);
-  setTimeout(() => applyLang(localStorage.getItem("kd_lang") || "ru"), 300);
 })();
 </script>
 
