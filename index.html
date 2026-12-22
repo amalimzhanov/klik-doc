@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html translate="no" class="notranslate" lang="ru">
+<html lang="ru" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -182,53 +182,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Клик-Док">
   <meta name="google" content="notranslate">
-<style id="kd-layout-fix">
+<style id="kd-ks3-fix">
   *, *::before, *::after { box-sizing: border-box; }
-  .sheet, .doc, .page, .print-area, .form-wrap, main, .container {
+  body { overflow-x: hidden; }
+  table, thead, tbody, tr, th, td {
+    min-width: 0 !important;
     max-width: 100% !important;
   }
   table {
     width: 100% !important;
-    max-width: 100% !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
   }
   th, td {
-    word-wrap: break-word !important;
+    word-break: break-word !important;
     overflow-wrap: anywhere !important;
   }
-  #kd-bar {
-    position: sticky; top: 0; z-index: 9999;
-    display: flex; gap: 8px; align-items: center; justify-content: space-between;
-    padding: 8px 12px; background: #0f172a; color: #fff;
-    font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
-  }
-  #kd-bar button {
-    padding: 4px 10px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600;
-  }
 </style>
+<script id="kd-reset-lang">
+  try { localStorage.removeItem("kd_lang"); } catch (e) {}
+</script>
 </head>
 <body>
-<div id="kd-bar" class="notranslate" translate="no">
-  <div style="display:flex;gap:6px;align-items:center">
-    <strong>Клик-Док</strong>
-    <span style="opacity:.75;font-size:12px">Бланки РК (RU)</span>
-  </div>
-  <button type="button" id="kd-reload" style="background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,.25)">Обновить без кэша</button>
-</div>
-<script>
-(function(){
-  const btn = document.getElementById("kd-reload");
-  if(btn) btn.onclick = async () => {
-    if("caches" in window){
-      const ks = await caches.keys();
-      await Promise.all(ks.map(k => caches.delete(k)));
-    }
-    location.replace(location.pathname + "?v=" + Date.now());
-  };
-})();
-</script>
-
 <header>
     <div class="head-in">
       <h1>СМР Кабинет (Р-1 · КС-3 · Ф-2 · Счёт)</h1>
