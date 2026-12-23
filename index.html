@@ -552,21 +552,148 @@ body.kd-orient-portrait .kd-edge-sheet td {
 /* === END KLIKDOC MASTER CLEAN === */
 
 
-/* === R1 BIN HEADER ALIGN (KLIK-DOC) === */
-[data-kd-r1-bin-row],
-[data-kd-r1-bin-left],
-[data-kd-r1-bin-box] {
-  display: revert !important;
-  flex: none !important;
-  width: auto !important;
-  margin-left: 0 !important;
+/* === R1 GOST REFERENCE (KLIK-DOC) === */
+.r1-gost-sheet,
+[data-doc="r1"] .doc-sheet,
+[data-doc="r1"] table {
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
 }
-.r1-head-bin,
-.r1-bin-label,
-.bin-title {
-  text-align: center !important;
+.r1-gost-sheet .r1-top-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
 }
-/* === END R1 BIN HEADER ALIGN === */
+.r1-gost-sheet .r1-top-meta-box {
+  width: 240px;
+  text-align: right;
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+.r1-gost-sheet .r1-form-code {
+  text-align: right;
+  font-weight: 700;
+  font-size: 10.5px;
+  margin: 2px 0 6px;
+}
+.r1-gost-sheet .r1-parties-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 6px;
+}
+.r1-gost-sheet .r1-parties-grid td {
+  border: none;
+  padding: 2px 4px;
+  vertical-align: bottom;
+}
+.r1-gost-sheet .r1-bin-hdr {
+  text-align: center;
+  font-weight: 700;
+  font-size: 10px;
+  padding-bottom: 2px !important;
+}
+.r1-gost-sheet .r1-bin-cell {
+  border: 1px solid #000 !important;
+  text-align: center;
+  font-weight: 600;
+  width: 185px;
+  min-width: 185px;
+  padding: 4px 6px !important;
+}
+.r1-gost-sheet .r1-line-val {
+  border-bottom: 1px solid #000 !important;
+  padding: 2px 6px !important;
+}
+.r1-gost-sheet .r1-sub-caption {
+  font-size: 8.5px;
+  color: #555;
+  text-align: center;
+  padding-top: 1px !important;
+}
+.r1-gost-sheet .r1-doc-bar {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 8px;
+}
+.r1-gost-sheet .r1-doc-bar th,
+.r1-gost-sheet .r1-doc-bar td {
+  border: 1px solid #000;
+  padding: 3px 6px;
+  text-align: center;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.r1-gost-sheet .r1-doc-title {
+  border: none !important;
+  text-align: left !important;
+  font-weight: 700;
+  font-size: 12px;
+  padding-left: 0 !important;
+  white-space: normal !important;
+}
+.r1-gost-sheet .r1-contract-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 6px;
+  flex-wrap: nowrap;
+  writing-mode: horizontal-tb;
+}
+.r1-gost-sheet .r1-contract-row > * {
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+}
+.r1-gost-sheet .r1-contract-val {
+  flex: 1 1 auto;
+  border-bottom: 1px solid #000;
+  padding: 1px 6px;
+  min-width: 180px;
+}
+.r1-gost-sheet .r1-work-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9.5px;
+}
+.r1-gost-sheet .r1-work-table th,
+.r1-gost-sheet .r1-work-table td {
+  border: 1px solid #000;
+  padding: 3px 5px;
+  vertical-align: middle;
+}
+.r1-gost-sheet .r1-work-table th {
+  text-align: center;
+  font-weight: 700;
+}
+.r1-gost-sheet .r1-sign-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 9.5px;
+}
+.r1-gost-sheet .r1-sign-table td {
+  border: none;
+  padding: 2px 4px;
+  vertical-align: bottom;
+}
+.r1-gost-sheet .r1-sign-line {
+  border-bottom: 1px solid #000 !important;
+  text-align: center;
+}
+@media print {
+  body.kd-orient-landscape .r1-gost-sheet,
+  body.kd-orient-landscape [data-doc="r1"] {
+    width: 100% !important;
+    max-width: none !important;
+    font-size: 9px !important;
+  }
+  body.kd-orient-landscape .r1-sign-table,
+  body.kd-orient-landscape .r1-work-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+/* === END R1 GOST REFERENCE === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1737,6 +1864,44 @@ body.kd-orient-portrait .kd-edge-sheet td {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fitSheets()).observe(document.documentElement);
   window.addEventListener('resize', () => setTimeout(fitSheets, 100));
   window.addEventListener('load', () => setTimeout(fitSheets, 150));
+})();
+</script>
+
+<script id="kdR1GostSyncScript">
+(function(){
+  function syncR1Layout(){
+    const r1Roots = document.querySelectorAll('[data-doc="r1"], #tab-r1, #r1, #view-r1, .r1-sheet, .r1-wrap');
+    r1Roots.forEach(root => {
+      if (!root.querySelector('.r1-code') && !/Форма\s*Р-1/i.test(root.textContent || '')) return;
+      root.classList.add('r1-gost-sheet');
+      root.querySelectorAll('table, div, tr').forEach(el => {
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.startsWith('Договор (контракт)') && txt.length < 220 && el.children.length <= 6) {
+          el.classList.add('r1-contract-row');
+          el.querySelectorAll('span, div, input, b, strong').forEach(ch => {
+            const t = (ch.textContent || '').trim();
+            if (/^(№\s*)?\d+|от\s*\d{2}\.\d{2}\.\d{4}|Без договора/i.test(t)) {
+              ch.classList.add('r1-contract-val');
+            }
+          });
+        }
+        if (/^ИИН\/БИН$/i.test(txt)) {
+          const td = el.closest('td, th, div');
+          if (td) td.classList.add('r1-bin-hdr');
+        }
+      });
+      root.querySelectorAll('table').forEach(tbl => {
+        const t = tbl.textContent || '';
+        if (t.includes('Номер документа') && t.includes('Дата составления')) tbl.classList.add('r1-doc-bar');
+        else if (t.includes('Наименование работ (услуг)') && t.includes('стоимость')) tbl.classList.add('r1-work-table');
+        else if (t.includes('Сдал (Исполнитель)') && t.includes('Принял (заказчик)')) tbl.classList.add('r1-sign-table');
+        else if (t.includes('Заказчик') && t.includes('Исполнитель')) tbl.classList.add('r1-parties-grid');
+      });
+    });
+  }
+  window.addEventListener('load', () => setTimeout(syncR1Layout, 150));
+  window.addEventListener('beforeprint', syncR1Layout);
+  document.addEventListener('click', e => { if (e.target.closest('[data-tab], [data-kd-tab]')) setTimeout(syncR1Layout, 80); });
 })();
 </script>
 
