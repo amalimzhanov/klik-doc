@@ -308,6 +308,68 @@ body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobil
 }
 /* === END UNIVERSAL EDGE FIT === */
 
+/* === PRINT CLEANUP (KLIK-DOC) === */
+@media print {
+  #kdMobileDock,
+  #kdPrintFab,
+  #kdExitFs,
+  #kdExitPmFs,
+  [id^="kdExit"],
+  .kd-fs-bar,
+  .kd-print-toolbar,
+  .kd-zoom-bar,
+  .kd-mirror-stage,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+    position: static !important;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .kd-edge-frame,
+  .kd-preview-frame,
+  .kd-doc-viewport,
+  .kd-sheet-box {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: none !important;
+    transform: none !important;
+  }
+
+  .kd-edge-sheet,
+  .kd-preview-sheet,
+  .kd-doc-scaler,
+  .kd-sheet-inner {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    position: static !important;
+  }
+}
+/* === END PRINT CLEANUP === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1306,8 +1368,6 @@ body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobil
 </script>
 
 <button id="kdPrintFab" type="button" onclick="window.print()">Печать / PDF</button>
-<button id="kdExitPmFs" type="button" onclick="kdSetMirrorFullscreen(false)">✕ Закрыть</button>
-
 <nav id="kdMobileDock" aria-label="Документы и печать">
   <button type="button" data-kd-tab="edit" onclick="kdOpenAndPrint('edit', false)">Заполнение</button>
   <button type="button" data-kd-tab="r1" onclick="kdOpenAndPrint('r1', true)">Р-1</button>
@@ -1451,6 +1511,64 @@ body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobil
   }
   window.addEventListener('resize', () => setTimeout(fitAll, 80));
   window.addEventListener('load', () => setTimeout(fitAll, 140));
+})();
+</script>
+
+<script id="kdPrintCleanupScript">
+(function(){
+  const saved = [];
+
+  function preparePrint(){
+    saved.length = 0;
+    document.querySelectorAll('#kdExitFs, #kdExitPmFs, [id^="kdExit"], .kd-fs-bar, .kd-print-toolbar, .kd-zoom-bar, .kd-mirror-stage').forEach(el => {
+      saved.push({ el, disp: el.style.display, vis: el.style.visibility });
+      el.style.display = 'none';
+      el.style.visibility = 'hidden';
+    });
+    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-doc-viewport, .kd-sheet-box, .kd-edge-sheet, .kd-preview-sheet, .kd-doc-scaler, .kd-sheet-inner').forEach(el => {
+      saved.push({
+        el,
+        tr: el.style.transform,
+        w: el.style.width,
+        h: el.style.height,
+        ov: el.style.overflow,
+        bg: el.style.background,
+        pad: el.style.padding,
+        mar: el.style.margin
+      });
+      el.style.transform = 'none';
+      el.style.width = '100%';
+      el.style.height = 'auto';
+      el.style.overflow = 'visible';
+      el.style.background = '#fff';
+      el.style.padding = '0';
+      el.style.margin = '0';
+    });
+  }
+
+  function restorePrint(){
+    while (saved.length) {
+      const item = saved.pop();
+      const el = item.el;
+      if (!el || !el.isConnected) continue;
+      if ('disp' in item) {
+        el.style.display = item.disp;
+        el.style.visibility = item.vis;
+      } else {
+        el.style.transform = item.tr;
+        el.style.width = item.w;
+        el.style.height = item.h;
+        el.style.overflow = item.ov;
+        el.style.background = item.bg;
+        el.style.padding = item.pad;
+        el.style.margin = item.mar;
+      }
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', restorePrint);
 })();
 </script>
 
