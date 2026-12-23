@@ -460,6 +460,35 @@ body.kd-orient-landscape .kd-sheet-box {
 }
 /* === END RESPONSIVE VIEW === */
 
+/* === INV COL WIDTHS (KLIK-DOC) === */
+body.kd-orient-portrait table {
+  table-layout: auto !important;
+  width: 100% !important;
+}
+body.kd-orient-portrait th,
+body.kd-orient-portrait td {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  font-size: 11px !important;
+  padding: 5px 4px !important;
+}
+/* Задаём нормальные пропорции колонкам таблицы товаров/услуг в счёте */
+body.kd-orient-portrait table:last-of-type th:nth-child(1),
+body.kd-orient-portrait table:last-of-type td:nth-child(1) { width: 6% !important; }   /* № */
+body.kd-orient-portrait table:last-of-type th:nth-child(2),
+body.kd-orient-portrait table:last-of-type td:nth-child(2) { width: 12% !important; }  /* Код */
+body.kd-orient-portrait table:last-of-type th:nth-child(3),
+body.kd-orient-portrait table:last-of-type td:nth-child(3) { width: 34% !important; }  /* Наименование */
+body.kd-orient-portrait table:last-of-type th:nth-child(4),
+body.kd-orient-portrait table:last-of-type td:nth-child(4) { width: 9% !important; }   /* Ед. */
+body.kd-orient-portrait table:last-of-type th:nth-child(5),
+body.kd-orient-portrait table:last-of-type td:nth-child(5) { width: 11% !important; }  /* Кол-во */
+body.kd-orient-portrait table:last-of-type th:nth-child(6),
+body.kd-orient-portrait table:last-of-type td:nth-child(6) { width: 14% !important; }  /* Цена */
+body.kd-orient-portrait table:last-of-type th:nth-child(7),
+body.kd-orient-portrait table:last-of-type td:nth-child(7) { width: 14% !important; }  /* Сумма */
+/* === END INV COL WIDTHS === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
