@@ -981,5 +981,29 @@
 })();
 </script>
 
+<!-- KLIK-DOC HIDE REF_SIGNER -->
+<script>
+(function(){
+  function hideRefSignerField() {
+    const nodes = Array.from(document.querySelectorAll("label, div, span, p"));
+    const label = nodes.find(el => {
+      const t = (el.textContent || "").trim();
+      return t === "Должность и ФИО (справочно)" || t.startsWith("Должность и ФИО (справочно)");
+    });
+    if (!label) return;
+    const wrap = label.closest(".field, .form-group, .col, .grid-item, .input-group") || label.parentElement;
+    if (wrap) {
+      wrap.style.display = "none";
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(hideRefSignerField, 100));
+  } else {
+    setTimeout(hideRefSignerField, 100);
+  }
+})();
+</script>
+
 </body>
 </html>
