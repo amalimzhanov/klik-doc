@@ -221,28 +221,92 @@ body {
 }
 /* === END DOCK PRINT FIX === */
 
-/* === DOC ORIENTATION (KLIK-DOC) === */
-body.kd-orient-landscape .kd-sheet-box,
-body.kd-orient-landscape .kd-mirror-stage {
-  max-width: 1122px;
-  margin-left: auto;
-  margin-right: auto;
+/* === UNIVERSAL EDGE FIT (KLIK-DOC) === */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
 }
-body.kd-orient-portrait .kd-sheet-box,
-body.kd-orient-portrait .kd-mirror-stage {
-  max-width: 794px;
-  margin-left: auto;
-  margin-right: auto;
+
+/* Убираем верхнюю полосу переключения вкладок (навигация в нижнем доке) */
+header .tabs,
+header .nav,
+header .nav-tabs,
+header [role="tablist"],
+header button[data-tab],
+header .tab-bar,
+.top-tabs,
+.tabs-bar {
+  display: none !important;
 }
+
+/* Скрываем дублирующую верхнюю кнопку печати над листом */
+body.kd-doc-mode .print-bar,
+body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobileDock button) {
+  display: none !important;
+}
+
+/* Универсальный контейнер листа: всегда держится за края экрана */
+.kd-edge-frame {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 8px 0;
+  background: #e2e8f0;
+  border-radius: 12px;
+}
+
+.kd-edge-sheet {
+  transform-origin: top left;
+  background: #fff;
+  box-sizing: border-box;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14);
+}
+
+.kd-edge-sheet table,
+.kd-edge-sheet th,
+.kd-edge-sheet td {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+/* На десктопе ограничиваем максимальную ширину сцены под формат листа */
+@media (min-width: 900px) {
+  body.kd-orient-landscape .kd-edge-frame {
+    max-width: min(1160px, calc(100vw - 32px));
+    margin: 0 auto;
+  }
+  body.kd-orient-portrait .kd-edge-frame {
+    max-width: min(840px, calc(100vw - 32px));
+    margin: 0 auto;
+  }
+}
+
+/* На мобильном — отступы под нижний док и FAB */
+@media (max-width: 899px) {
+  body {
+    padding-bottom: 118px !important;
+  }
+  .kd-edge-frame {
+    border-radius: 8px;
+    padding: 6px 0;
+  }
+}
+
 @media print {
-  body.kd-orient-landscape {
-    size: A4 landscape;
+  header, #kdMobileDock, #kdPrintFab, .kd-edge-frame {
+    background: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
   }
-  body.kd-orient-portrait {
-    size: A4 portrait;
+  .kd-edge-sheet {
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    box-shadow: none !important;
   }
 }
-/* === END DOC ORIENTATION === */
+/* === END UNIVERSAL EDGE FIT === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1282,56 +1346,111 @@ body.kd-orient-portrait .kd-mirror-stage {
 })();
 </script>
 
-<script id="kdOrientationScript">
+<script id="kdUniversalFitScript">
 (function(){
-  const PORTRAIT_TABS = ['inv'];
-  const LANDSCAPE_TABS = ['r1', 'ks3', 'f2'];
+  const DOC_TABS = ['r1', 'ks3', 'f2', 'inv'];
+  const BASE_W = { r1: 1122, ks3: 1180, f2: 1240, inv: 794 };
 
-  function applyOrientation(tab){
-    const isPortrait = PORTRAIT_TABS.includes(tab);
-    const isLandscape = LANDSCAPE_TABS.includes(tab);
-    document.body.classList.toggle('kd-orient-portrait', isPortrait);
-    document.body.classList.toggle('kd-orient-landscape', isLandscape);
-
-    // Обновляем динамическое @page для корректной альбомной/книжной печати в Chromium/Safari
-    let pageStyle = document.getElementById('kdDynamicPageStyle');
-    if (!pageStyle) {
-      pageStyle = document.createElement('style');
-      pageStyle.id = 'kdDynamicPageStyle';
-      document.head.appendChild(pageStyle);
-    }
-    if (isPortrait) {
-      pageStyle.textContent = '@page { size: A4 portrait; margin: 10mm; }';
-    } else if (isLandscape) {
-      pageStyle.textContent = '@page { size: A4 landscape; margin: 10mm; }';
-    } else {
-      pageStyle.textContent = '';
-    }
-  }
-
-  function detectTab(){
+  function getTab(){
     const active = document.querySelector('#kdMobileDock button.kd-active, button[data-tab].active');
     return active ? (active.getAttribute('data-kd-tab') || active.getAttribute('data-tab')) : 'edit';
   }
 
-  const origOpenAndPrint = window.kdOpenAndPrint;
-  if (typeof origOpenAndPrint === 'function') {
+  function applyPageSize(tab){
+    let st = document.getElementById('kdDynamicPageStyle');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'kdDynamicPageStyle';
+      document.head.appendChild(st);
+    }
+    if (tab === 'inv') {
+      st.textContent = '@page { size: A4 portrait; margin: 8mm; }';
+    } else if (DOC_TABS.includes(tab)) {
+      st.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+    } else {
+      st.textContent = '';
+    }
+  }
+
+  function findDocContainers(){
+    const out = new Set();
+    document.querySelectorAll('.r1-code, .ks3-code, .f2-label').forEach(el => {
+      const box = el.closest('section, .card, .panel, .doc-wrap, .print-area, [id*="tab"], [class*="tab"]') || el.parentElement;
+      if (box && !box.closest('#kdMobileDock, #kdPrintFab')) out.add(box);
+    });
+    if (!out.size) {
+      document.querySelectorAll('table').forEach(t => {
+        if (t.closest('form, #kdMobileDock')) return;
+        const box = t.closest('section, .card, .panel, .doc-wrap') || t.parentElement;
+        if (box && box.tagName !== 'BODY') out.add(box);
+      });
+    }
+    return Array.from(out);
+  }
+
+  function fitAll(){
+    const tab = getTab();
+    const isDoc = DOC_TABS.includes(tab);
+    document.body.classList.toggle('kd-doc-mode', isDoc);
+    document.body.classList.toggle('kd-orient-portrait', tab === 'inv');
+    document.body.classList.toggle('kd-orient-landscape', ['r1', 'ks3', 'f2'].includes(tab));
+    applyPageSize(tab);
+
+    if (!isDoc) return;
+
+    const targetW = BASE_W[tab] || 1122;
+
+    findDocContainers().forEach(el => {
+      if (el.offsetParent === null) return;
+
+      let frame = el.parentElement;
+      if (!frame || !frame.classList.contains('kd-edge-frame')) {
+        frame = document.createElement('div');
+        frame.className = 'kd-edge-frame';
+        el.parentNode.insertBefore(frame, el);
+        frame.appendChild(el);
+      }
+      el.classList.add('kd-edge-sheet');
+
+      el.style.transform = 'none';
+      el.style.width = targetW + 'px';
+      el.style.height = 'auto';
+
+      const contentW = Math.max(el.scrollWidth, targetW);
+      const availW = Math.max(frame.clientWidth - 12, 240);
+      const scale = Math.min(1, availW / contentW);
+
+      el.style.width = contentW + 'px';
+      el.style.transform = `scale(${scale.toFixed(4)})`;
+
+      const h = el.scrollHeight || el.offsetHeight || 700;
+      frame.style.height = Math.ceil(h * scale + 16) + 'px';
+    });
+  }
+
+  const origOpen = window.kdOpenAndPrint;
+  if (typeof origOpen === 'function') {
     window.kdOpenAndPrint = function(tab, autoPrint){
-      applyOrientation(tab);
-      return origOpenAndPrint.apply(this, arguments);
+      const res = origOpen.apply(this, arguments);
+      setTimeout(fitAll, 40);
+      setTimeout(fitAll, 180);
+      return res;
     };
   }
 
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-tab], [data-kd-tab]');
-    if (!btn) return;
-    const tab = btn.getAttribute('data-kd-tab') || btn.getAttribute('data-tab');
-    applyOrientation(tab);
+    if (e.target.closest('[data-tab], [data-kd-tab]')) {
+      setTimeout(fitAll, 50);
+      setTimeout(fitAll, 200);
+    }
   });
 
-  window.addEventListener('load', () => {
-    applyOrientation(detectTab());
-  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => fitAll());
+    ro.observe(document.documentElement);
+  }
+  window.addEventListener('resize', () => setTimeout(fitAll, 80));
+  window.addEventListener('load', () => setTimeout(fitAll, 140));
 })();
 </script>
 
