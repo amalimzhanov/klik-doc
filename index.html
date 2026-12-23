@@ -695,6 +695,27 @@ body.kd-orient-portrait .kd-edge-sheet td {
 }
 /* === END R1 GOST REFERENCE === */
 
+/* === SAFE VIEWPORT FIX (KLIK-DOC) === */
+html, body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+.kd-safe-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media print {
+  .kd-safe-scroll {
+    overflow: visible !important;
+  }
+  body.kd-orient-landscape table,
+  body.kd-orient-portrait table {
+    max-width: 100% !important;
+  }
+}
+/* === END SAFE VIEWPORT FIX === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1905,346 +1926,41 @@ body.kd-orient-portrait .kd-edge-sheet td {
 })();
 </script>
 
-<!-- === FORMA R1 TEMPLATE (KLIK-DOC) === -->
-<template id="kdFormaR1Template">
-<div class="forma-r1">
-  <style>
-    .forma-r1 {
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-      color: #000;
-      max-width: 1100px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-    .forma-r1 table {
-      border-collapse: collapse;
-      width: 100%;
-      margin-bottom: 10px;
-    }
-    .forma-r1 th,
-    .forma-r1 td {
-      border: 1px solid #000;
-      padding: 4px 6px;
-      vertical-align: middle;
-    }
-    .forma-r1 .no-border td {
-      border: none;
-    }
-    .forma-r1 .bb {
-      border-bottom: 1px solid #000 !important;
-    }
-    .forma-r1 .box {
-      border: 1px solid #000 !important;
-    }
-    .forma-r1 .right { text-align: right; }
-    .forma-r1 .center { text-align: center; }
-    .forma-r1 .bold { font-weight: bold; }
-    .forma-r1 .italic { font-style: italic; }
-    .forma-r1 .sub {
-      font-size: 10px;
-      font-style: italic;
-      text-align: center;
-      padding-top: 2px;
-      color: #555;
-    }
-    .forma-r1 .nowrap { white-space: nowrap; }
-    .forma-r1 .hint {
-      color: #8a94a6;
-      font-weight: 400;
-      font-style: italic;
-    }
-    @media print {
-      .forma-r1 .hint {
-        color: transparent !important;
-      }
-      .forma-r1 {
-        max-width: none !important;
-        width: 100% !important;
-        padding: 0 !important;
-        font-size: 10px !important;
-      }
-      .forma-r1 table {
-        margin-bottom: 6px !important;
-      }
-      .forma-r1 th,
-      .forma-r1 td {
-        padding: 3px 4px !important;
-      }
-    }
-  </style>
-
-  <!-- Правая верхняя шапка -->
-  <table class="no-border">
-    <tr>
-      <td style="width: 70%;"></td>
-      <td class="right italic" style="width: 30%; line-height: 1.3;">
-        Приложение 50<br>
-        к приказу Министра финансов<br>
-        Республики Казахстан<br>
-        от 20 декабря 2012 года № 562
-      </td>
-    </tr>
-    <tr>
-      <td></td>
-      <td class="right bold" style="padding-top: 8px;">Форма Р-1</td>
-    </tr>
-  </table>
-
-  <!-- Реквизиты сторон и документа -->
-  <table class="no-border">
-    <tr>
-      <td style="width: 14%;"></td>
-      <td style="width: 52%;"></td>
-      <td style="width: 16%;"></td>
-      <td class="center" style="width: 18%;">ИИН/БИН</td>
-    </tr>
-    <tr>
-      <td class="bold">Заказчик</td>
-      <td class="bb center" data-r1="customer">
-        <span class="hint">наименование, адрес, контакты заказчика</span>
-      </td>
-      <td></td>
-      <td class="box center" data-r1="customerBin">
-        <span class="hint">БИН / ИИН</span>
-      </td>
-    </tr>
-    <tr>
-      <td></td>
-      <td class="sub">полное наименование, адрес, данные о средствах связи</td>
-      <td colspan="2"></td>
-    </tr>
-    <tr>
-      <td class="bold">Исполнитель</td>
-      <td class="bb center" data-r1="executor">
-        <span class="hint">наименование, адрес, контакты исполнителя</span>
-      </td>
-      <td></td>
-      <td class="box center" data-r1="executorBin">
-        <span class="hint">БИН / ИИН</span>
-      </td>
-    </tr>
-    <tr>
-      <td></td>
-      <td class="sub">полное наименование, адрес, данные о средствах связи</td>
-      <td colspan="2"></td>
-    </tr>
-  </table>
-
-  <table class="no-border" style="margin-top: 6px;">
-    <tr>
-      <td class="bold nowrap" style="width: 16%;">Договор (контракт)</td>
-      <td class="bb" style="width: 48%;" data-r1="contract">
-        <span class="hint">номер и дата договора (или «без договора»)</span>
-      </td>
-      <td style="width: 4%;"></td>
-      <td class="box center" style="width: 16%;">Номер документа</td>
-      <td class="box center" style="width: 16%;">Дата составления</td>
-    </tr>
-    <tr>
-      <td colspan="2" class="center bold" style="font-size: 14px; padding-top: 10px;">
-        АКТ ВЫПОЛНЕННЫХ РАБОТ (ОКАЗАННЫХ УСЛУГ)
-      </td>
-      <td></td>
-      <td class="box center bold" data-r1="docNum"><span class="hint">№</span></td>
-      <td class="box center bold" data-r1="docDate"><span class="hint">ДД.ММ.ГГГГ</span></td>
-    </tr>
-  </table>
-
-  <!-- Основная таблица работ -->
-  <table class="r1-items-table">
-    <thead>
-      <tr class="center">
-        <th rowspan="2" style="width: 5%;">Номер по порядку</th>
-        <th rowspan="2" style="width: 37%;">
-          Наименование работ (услуг) (в разрезе их подвидов в соответствии с технической спецификацией, заданием, графиком выполнения работ (услуг) при их наличии)
-        </th>
-        <th rowspan="2" style="width: 10%;">Дата выполнения работ (оказания услуг)</th>
-        <th rowspan="2" style="width: 17%;">
-          Сведения об отчете о научных исследованиях, маркетинговых, консультационных и прочих услугах (дата, номер, количество страниц) (при их наличии)
-        </th>
-        <th rowspan="2" style="width: 7%;">Единица измерения</th>
-        <th colspan="3">Выполнено работ (оказано услуг)</th>
-      </tr>
-      <tr class="center">
-        <th style="width: 8%;">количество</th>
-        <th style="width: 8%;">цена за единицу</th>
-        <th style="width: 8%;">стоимость</th>
-      </tr>
-      <tr class="center">
-        <th>№</th>
-        <th>2</th>
-        <th>3</th>
-        <th>4</th>
-        <th>5</th>
-        <th>6</th>
-        <th>7</th>
-        <th>8</th>
-      </tr>
-    </thead>
-    <tbody data-r1="itemsBody">
-      <tr>
-        <td class="center">1</td>
-        <td><span class="hint">наименование работы или услуги</span></td>
-        <td></td>
-        <td></td>
-        <td class="center"><span class="hint">ед.</span></td>
-        <td class="right"><span class="hint">0</span></td>
-        <td class="right"><span class="hint">0</span></td>
-        <td class="right nowrap"><span class="hint">0</span></td>
-      </tr>
-      <tr>
-        <td colspan="4" style="border: none;"></td>
-        <td class="center bold">ИТОГО</td>
-        <td colspan="2"></td>
-        <td class="right bold nowrap" data-r1="total"><span class="hint">0</span></td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!-- Подвал и подписи -->
-  <table class="no-border" style="margin-top: 10px;">
-    <tr>
-      <td style="width: 42%;">Сведения об использовании запасов, полученных от заказчика</td>
-      <td class="bb" style="width: 58%;"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td class="sub">наименование, количество, стоимость</td>
-    </tr>
-    <tr>
-      <td colspan="2" style="padding-top: 8px; line-height: 1.4;">
-        Приложение: Перечень документации, в том числе отчет(ы) о маркетинговых, научных исследованиях, консультационных и прочих услугах (обязательны при его (их) наличии) на _____________ страниц
-      </td>
-    </tr>
-  </table>
-
-  <table class="no-border" style="margin-top: 14px;">
-    <tr>
-      <td class="nowrap">Сдал (Исполнитель)</td>
-      <td class="bb center" style="width: 12%;" data-r1="execRole"><span class="hint">должность</span></td>
-      <td class="center">/</td>
-      <td class="bb center" style="width: 12%;"></td>
-      <td class="center">/</td>
-      <td class="bb center nowrap" style="width: 16%;" data-r1="execSigner"><span class="hint">ФИО / инициалы</span></td>
-      <td class="nowrap" style="padding-left: 12px;">Принял (заказчик)</td>
-      <td class="bb center nowrap" style="width: 14%;" data-r1="custRole"><span class="hint">должность</span></td>
-      <td class="center">/</td>
-      <td class="bb center" style="width: 12%;"></td>
-      <td class="center">/</td>
-      <td class="bb center nowrap" style="width: 14%;" data-r1="custSigner"><span class="hint">ФИО / инициалы</span></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td class="sub">должность</td>
-      <td></td>
-      <td class="sub">подпись</td>
-      <td></td>
-      <td class="sub">расшифровка подписи</td>
-      <td></td>
-      <td class="sub">должность</td>
-      <td></td>
-      <td class="sub">подпись</td>
-      <td></td>
-      <td class="sub">расшифровка подписи</td>
-    </tr>
-  </table>
-</div>
-</template>
-<!-- === END FORMA R1 TEMPLATE === -->
-
-<script id="kdFormaR1Hydrate">
+<script id="kdSafeViewportScript">
 (function(){
-  function valById(ids){
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el && String(el.value || '').trim()) return String(el.value).trim();
-    }
-    return '';
+  const LANDSCAPE = ['r1', 'ks3', 'f2'];
+  const PORTRAIT = ['inv'];
+
+  function activeTab(){
+    const dock = document.querySelector('#kdMobileDock button.kd-active');
+    if (dock && dock.getAttribute('data-kd-tab')) return dock.getAttribute('data-kd-tab');
+    const act = document.querySelector('button[data-tab].active, [data-tab].is-active, [aria-selected="true"]');
+    if (act) return act.getAttribute('data-kd-tab') || act.getAttribute('data-tab');
+    return 'edit';
   }
-  function setField(clone, sel, val, isBold){
-    const n = clone.querySelector(sel);
-    if (!n || !val) return;
-    n.textContent = val;
-    if (isBold) n.classList.add('bold');
-  }
-  function applyFormaR1(){
-    const tpl = document.getElementById('kdFormaR1Template');
-    if (!tpl) return;
-    const host = document.querySelector('[data-doc="r1"] .doc-sheet, #tab-r1 .doc-sheet, #r1 .doc-sheet, [data-doc="r1"], #tab-r1');
-    if (!host) return;
-    const target = host.querySelector('.doc-sheet') || host;
-    const clone = tpl.content.firstElementChild.cloneNode(true);
 
-    const custName = valById(['custName','customerName','clientName']);
-    const custAddr = valById(['custAddr','customerAddr','clientAddr']);
-    const custBin  = valById(['custBin','customerBin','clientBin']);
-    const execName = valById(['execName','executorName','companyName','orgName']);
-    const execAddr = valById(['execAddr','executorAddr','orgAddr']);
-    const execBin  = valById(['execBin','executorBin','orgBin']);
-    const contract = valById(['contractNum','contract','dogovor']);
-    const docNum   = valById(['docNum','r1Num','actNum','number']);
-    const docDate  = valById(['docDate','r1Date','actDate','date']);
-    const execRole = valById(['execRole','signerRole','directorRole']);
-    const signer   = valById(['signerName','execSigner','director']);
+  function syncOrient(){
+    const t = activeTab();
+    document.body.classList.toggle('kd-orient-landscape', LANDSCAPE.includes(t));
+    document.body.classList.toggle('kd-orient-portrait', PORTRAIT.includes(t));
+    let st = document.getElementById('kdPrintPageStyle');
+    if (!st) { st = document.createElement('style'); st.id = 'kdPrintPageStyle'; document.head.appendChild(st); }
+    if (PORTRAIT.includes(t)) st.textContent = '@media print { @page { size: A4 portrait; margin: 8mm; } }';
+    else if (LANDSCAPE.includes(t)) st.textContent = '@media print { @page { size: A4 landscape; margin: 6mm; } }';
+    else st.textContent = '';
 
-    setField(clone, '[data-r1="customer"]', [custName, custAddr].filter(Boolean).join(', '), true);
-    setField(clone, '[data-r1="customerBin"]', custBin, true);
-    setField(clone, '[data-r1="executor"]', [execName, execAddr].filter(Boolean).join(', '), true);
-    setField(clone, '[data-r1="executorBin"]', execBin, true);
-    setField(clone, '[data-r1="contract"]', contract, false);
-    setField(clone, '[data-r1="docNum"]', docNum, true);
-    setField(clone, '[data-r1="docDate"]', docDate, true);
-    setField(clone, '[data-r1="execRole"]', execRole, false);
-    setField(clone, '[data-r1="execSigner"]', signer, false);
-
-    const srcRows = Array.from(document.querySelectorAll('#itemsBody tr, [data-items-body] tr, table.items tr')).filter(tr => tr.querySelector('input'));
-    const tbody = clone.querySelector('[data-r1="itemsBody"]');
-    if (srcRows.length && tbody) {
-      const totalCell = tbody.querySelector('[data-r1="total"]');
-      const totalRowHtml = totalCell ? totalCell.closest('tr').outerHTML : '';
-      const filledRows = [];
-      let sum = 0;
-      srcRows.forEach((tr, idx) => {
-        const vals = Array.from(tr.querySelectorAll('input, select')).map(i => (i.value || '').trim());
-        const name = vals[0] || '';
-        const unit = vals[1] || '';
-        const qty  = parseFloat((vals[2] || '').replace(/\s+/g,'').replace(',','.'));
-        const price= parseFloat((vals[3] || '').replace(/\s+/g,'').replace(',','.'));
-        const hasAny = name || unit || !Number.isNaN(qty) || !Number.isNaN(price);
-        if (!hasAny) return;
-        const qNum = Number.isNaN(qty) ? 0 : qty;
-        const pNum = Number.isNaN(price) ? 0 : price;
-        const cost = qNum * pNum;
-        sum += cost;
-        const row = document.createElement('tr');
-        row.innerHTML = `<td class="center">${idx+1}</td><td>${name || '<span class="hint">наименование работы</span>'}</td><td></td><td></td><td class="center">${unit || ''}</td><td class="right">${Number.isNaN(qty) ? '' : qNum}</td><td class="right">${Number.isNaN(price) ? '' : pNum.toLocaleString('ru-RU')}</td><td class="right nowrap">${cost ? cost.toLocaleString('ru-RU') : ''}</td>`;
-        filledRows.push(row);
-      });
-      if (filledRows.length) {
-        tbody.innerHTML = '';
-        filledRows.forEach(r => tbody.appendChild(r));
-        if (totalRowHtml) {
-          tbody.insertAdjacentHTML('beforeend', totalRowHtml);
-          const tEl = tbody.querySelector('[data-r1="total"]');
-          if (tEl) { tEl.textContent = sum.toLocaleString('ru-RU'); tEl.classList.add('bold'); }
-        }
+    document.querySelectorAll('table').forEach(tbl => {
+      if (tbl.closest('form, #kdMobileDock')) return;
+      const box = tbl.parentElement;
+      if (box && !box.classList.contains('kd-safe-scroll') && box.tagName !== 'TD' && box.tagName !== 'TH') {
+        box.classList.add('kd-safe-scroll');
       }
-    }
-
-    target.innerHTML = '';
-    target.appendChild(clone);
+    });
   }
-  window.addEventListener('load', () => setTimeout(applyFormaR1, 180));
-  document.addEventListener('input', e => {
-    if (e.target.closest('form, #itemsBody, [data-items-body]')) setTimeout(applyFormaR1, 60);
-  });
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-tab], [data-kd-tab]');
-    if (b && (b.dataset.tab === 'r1' || b.dataset.kdTab === 'r1')) setTimeout(applyFormaR1, 90);
-  });
+
+  window.addEventListener('load', () => setTimeout(syncOrient, 150));
+  window.addEventListener('beforeprint', syncOrient);
+  document.addEventListener('click', e => { if (e.target.closest('[data-tab], [data-kd-tab]')) setTimeout(syncOrient, 80); });
 })();
 </script>
 
