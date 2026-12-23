@@ -370,6 +370,26 @@ body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobil
 }
 /* === END PRINT CLEANUP === */
 
+/* === PREVIEW FIRST FIX (KLIK-DOC) === */
+body.kd-doc-mode [class*="install"],
+body.kd-doc-mode [class*="pwa"],
+body.kd-doc-mode .kd-edge-frame:empty,
+body.kd-doc-mode .kd-preview-frame:empty,
+body.kd-doc-mode .kd-sheet-box:empty {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.kd-edge-frame,
+.kd-preview-frame,
+.kd-doc-viewport,
+.kd-sheet-box {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* === END PREVIEW FIRST === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1569,6 +1589,56 @@ body.kd-doc-mode button[onclick*="window.print()"]:not(#kdPrintFab):not(#kdMobil
 
   window.addEventListener('beforeprint', preparePrint);
   window.addEventListener('afterprint', restorePrint);
+})();
+</script>
+
+<script id="kdPreviewFirstScript">
+(function(){
+  window.kdOpenAndPrint = function(tab, _autoPrint){
+    if (typeof window.showTab === 'function') {
+      window.showTab(tab);
+    } else {
+      const btn = document.querySelector('button[data-tab="' + tab + '"]');
+      if (btn) btn.click();
+    }
+    document.querySelectorAll('#kdMobileDock button').forEach(b => {
+      b.classList.toggle('kd-active', b.getAttribute('data-kd-tab') === tab);
+    });
+    window.scrollTo(0, 0);
+    setTimeout(cleanEmptyFrames, 60);
+    setTimeout(cleanEmptyFrames, 240);
+  };
+
+  function cleanEmptyFrames(){
+    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-doc-viewport, .kd-sheet-box').forEach(frame => {
+      const visibleChild = Array.from(frame.children).some(ch => ch.offsetParent !== null && ch.offsetHeight > 20);
+      if (!visibleChild) {
+        frame.style.display = 'none';
+        frame.style.height = '0px';
+        frame.style.margin = '0px';
+        frame.style.padding = '0px';
+      } else {
+        frame.style.display = 'block';
+        frame.style.background = 'transparent';
+        frame.style.padding = '0px';
+        const inner = frame.firstElementChild;
+        if (inner && inner.style.transform && inner.style.transform.includes('scale(')) {
+          const m = inner.style.transform.match(/scale\(([\d.]+)\)/);
+          const sc = m ? parseFloat(m[1]) : 1;
+          const h = inner.scrollHeight || inner.offsetHeight || 0;
+          if (h > 0) frame.style.height = Math.ceil(h * sc + 12) + 'px';
+        }
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tab], [data-kd-tab]')) {
+      setTimeout(cleanEmptyFrames, 80);
+      setTimeout(cleanEmptyFrames, 260);
+    }
+  });
+  window.addEventListener('load', () => setTimeout(cleanEmptyFrames, 200));
 })();
 </script>
 
