@@ -202,6 +202,11 @@
 <script id="kd-reset-lang">
   try { localStorage.removeItem("kd_lang"); } catch (e) {}
 </script>
+<style id="kd-pwa-mobile-only">
+  @media (min-width: 769px), (hover: hover) and (pointer: fine) {
+    #kd-pwa-box { display: none !important; }
+  }
+</style>
 </head>
 <body>
 <!-- KLIK-DOC PWA WIDGET -->
@@ -227,7 +232,8 @@
   try { isHidden = localStorage.getItem("kd_pwa_hide") === "1"; } catch (e) {}
 
   // Не показываем, если уже открыто как приложение или пользователь закрыл плашку
-  if (!isStandalone && !isHidden) {
+  const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+  if (isMobile && !isStandalone && !isHidden) {
     box.style.display = "flex";
   }
 
@@ -235,7 +241,7 @@
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    if (!isStandalone && !isHidden) box.style.display = "flex";
+    if (isMobile && !isStandalone && !isHidden) box.style.display = "flex";
   });
   window.addEventListener("appinstalled", () => {
     box.style.display = "none";
