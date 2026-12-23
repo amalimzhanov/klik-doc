@@ -951,5 +951,35 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
+<!-- KLIK-DOC HIDE RECEIVER -->
+<script>
+(function(){
+  function hideReceiverField() {
+    const labels = Array.from(document.querySelectorAll("label, div, span, p"));
+    const label = labels.find(el => {
+      const t = (el.textContent || "").trim();
+      return t.startsWith("Принимающая сторона в КС-3") && t.length < 60;
+    });
+    if (!label) return;
+    // Скрываем обёртку поля, но оставляем сам select в DOM с первым значением ("Заказчик")
+    const fieldWrap = label.closest(".field, .form-group, .col, .grid-item") || label.parentElement;
+    if (fieldWrap) {
+      const sel = fieldWrap.querySelector("select");
+      if (sel && sel.options.length > 0) {
+        sel.selectedIndex = 0;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      fieldWrap.style.display = "none";
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(hideReceiverField, 100));
+  } else {
+    setTimeout(hideReceiverField, 100);
+  }
+})();
+</script>
+
 </body>
 </html>
