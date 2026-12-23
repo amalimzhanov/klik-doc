@@ -261,84 +261,42 @@
 }
 /* === END MOBILE DOCK === */
 
-/* === MOBILE A4 PREVIEW (KLIK-DOC) === */
-.kd-fs-bar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 8px 0 6px;
-}
-.kd-fs-btn {
-  border: none;
-  background: #1d5bff;
-  color: #fff;
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-body.kd-doc-mode .kd-doc-viewport {
+/* === FIT WIDTH PREVIEW (KLIK-DOC) === */
+.kd-preview-frame {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  background: #cbd5e1;
-  border-radius: 8px;
-  padding: 10px 6px;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 0;
+  box-sizing: border-box;
 }
-body.kd-doc-mode .kd-doc-scaler {
+.kd-preview-sheet {
   transform-origin: top left;
   background: #fff;
-  box-shadow: 0 4px 18px rgba(0,0,0,.18);
-  padding: 18px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
   box-sizing: border-box;
-  margin: 0 auto;
+  margin-left: 0;
 }
-/* Запрещаем браузеру сжимать текст в вертикальный столбик */
-body.kd-doc-mode .kd-doc-scaler table,
-body.kd-doc-mode .kd-doc-scaler th,
-body.kd-doc-mode .kd-doc-scaler td {
+.kd-preview-sheet table,
+.kd-preview-sheet th,
+.kd-preview-sheet td {
   word-break: normal !important;
   overflow-wrap: normal !important;
 }
-/* Полноэкранный режим: скрываем шапку и нижнее меню, оставляем только чистый лист */
-body.kd-fullscreen header,
-body.kd-fullscreen #kdMobileDock,
-body.kd-fullscreen .print-bar {
-  display: none !important;
-}
-body.kd-fullscreen {
-  background: #334155 !important;
-  padding: 8px !important;
-}
-body.kd-fullscreen #kdPrintFab {
-  bottom: 16px !important;
-}
-#kdExitFs {
-  display: none;
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  z-index: 10001;
-  background: #0f172a;
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-body.kd-fullscreen #kdExitFs {
-  display: inline-flex !important;
-}
 @media print {
-  .kd-fs-bar, #kdExitFs { display: none !important; }
-  body.kd-doc-mode .kd-doc-viewport { background: none !important; padding: 0 !important; overflow: visible !important; }
-  body.kd-doc-mode .kd-doc-scaler { transform: none !important; width: auto !important; box-shadow: none !important; padding: 0 !important; }
+  .kd-preview-frame {
+    overflow: visible !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  .kd-preview-sheet {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
 }
-/* === END MOBILE A4 PREVIEW === */
+/* === END FIT WIDTH === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1445,55 +1403,84 @@ body.kd-fullscreen #kdExitFs {
 })();
 </script>
 
-<button id="kdExitFs" type="button" onclick="kdToggleFullscreen(false)">✕ Закрыть</button>
-<script id="kdA4Script">
+<script id="kdFitWidthScript">
 (function(){
-  const DOC_WIDTHS = { r1: 1080, ks3: 1080, f2: 1080, inv: 794 };
+  const DOC_TABS = ['r1', 'ks3', 'f2', 'inv'];
+  const SHEET_WIDTH = { r1: 1120, ks3: 1120, f2: 1120, inv: 794 };
 
-  function getActiveTab(){
-    const btn = document.querySelector('button[data-tab].active, #kdMobileDock button.kd-active');
-    return btn ? (btn.getAttribute('data-tab') || btn.getAttribute('data-kd-tab')) : 'edit';
+  function currentTab(){
+    const active = document.querySelector('button[data-tab].active, #kdMobileDock button.kd-active');
+    return active ? (active.getAttribute('data-tab') || active.getAttribute('data-kd-tab')) : 'edit';
   }
 
-  function wrapAndScale(){
-    const tab = getActiveTab();
-    const isDoc = ['r1','ks3','f2','inv'].includes(tab);
+  function findSheets(){
+    const found = new Set();
+    document.querySelectorAll('.r1-code, .ks3-code, .f2-label').forEach(el => {
+      const sheet = el.closest('[class*="sheet"], [class*="doc"], [id*="doc"], .card, .panel') || el.parentElement;
+      if (sheet && !sheet.closest('#kdMobileDock, #kdPrintFab')) found.add(sheet);
+    });
+    if (!found.size) {
+      document.querySelectorAll('table').forEach(t => {
+        if (t.closest('form, .edit-form, #kdMobileDock')) return;
+        const wrap = t.closest('.print-area, .doc-wrap, .preview') || t.parentElement;
+        if (wrap && wrap.tagName !== 'BODY') found.add(wrap);
+      });
+    }
+    return Array.from(found);
+  }
+
+  function fitWidthAll(){
+    const tab = currentTab();
+    const isDoc = DOC_TABS.includes(tab);
     document.body.classList.toggle('kd-doc-mode', isDoc);
     if (!isDoc) return;
 
-    const targetW = DOC_WIDTHS[tab] || 1000;
-    const availW = Math.max(window.innerWidth - 28, 280);
-    const scale = Math.min(1, +(availW / targetW).toFixed(3));
+    const baseW = SHEET_WIDTH[tab] || 1080;
 
-    document.querySelectorAll('.kd-doc-viewport').forEach(vp => {
-      const sc = vp.querySelector('.kd-doc-scaler');
-      if (!sc) return;
-      sc.style.width = targetW + 'px';
-      sc.style.transform = `scale(${scale})`;
-      const realH = sc.scrollHeight || sc.offsetHeight || 600;
-      vp.style.height = Math.ceil(realH * scale + 24) + 'px';
+    findSheets().forEach(sheet => {
+      if (sheet.offsetParent === null) return;
 
-      if (!vp.previousElementSibling || !vp.previousElementSibling.classList.contains('kd-fs-bar')) {
-        const bar = document.createElement('div');
-        bar.className = 'kd-fs-bar no-print';
-        bar.innerHTML = '<button type="button" class="kd-fs-btn" onclick="kdToggleFullscreen(true)">⛶ На весь экран</button>';
-        vp.parentNode.insertBefore(bar, vp);
+      let frame = sheet.parentElement;
+      if (!frame || !frame.classList.contains('kd-preview-frame')) {
+        frame = document.createElement('div');
+        frame.className = 'kd-preview-frame';
+        sheet.parentNode.insertBefore(frame, sheet);
+        frame.appendChild(sheet);
       }
+      sheet.classList.add('kd-preview-sheet');
+
+      // Сбрасываем масштаб для честного замера высоты
+      sheet.style.transform = 'none';
+      sheet.style.width = baseW + 'px';
+      sheet.style.height = 'auto';
+
+      const availW = Math.max(frame.clientWidth - 16, 260);
+      const scale = Math.min(1, availW / baseW);
+      const realH = sheet.scrollHeight || sheet.offsetHeight || 700;
+
+      sheet.style.transform = `scale(${scale.toFixed(4)})`;
+      frame.style.height = Math.ceil(realH * scale + 20) + 'px';
     });
   }
 
-  window.kdToggleFullscreen = function(on){
-    document.body.classList.toggle('kd-fullscreen', on);
-    setTimeout(wrapAndScale, 60);
-  };
+  function hookTabs(){
+    document.querySelectorAll('[data-tab], [data-kd-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTimeout(fitWidthAll, 40);
+        setTimeout(fitWidthAll, 180);
+      });
+    });
+  }
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-tab], [data-kd-tab]')) {
-      setTimeout(wrapAndScale, 80);
-    }
+  window.addEventListener('load', () => {
+    hookTabs();
+    setTimeout(fitWidthAll, 120);
   });
-  window.addEventListener('resize', () => setTimeout(wrapAndScale, 120));
-  window.addEventListener('load', () => setTimeout(wrapAndScale, 180));
+  window.addEventListener('resize', () => setTimeout(fitWidthAll, 120));
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 820px)');
+    mq.addEventListener?.('change', () => setTimeout(fitWidthAll, 120));
+  }
 })();
 </script>
 
