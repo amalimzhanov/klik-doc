@@ -460,34 +460,70 @@ body.kd-orient-landscape .kd-sheet-box {
 }
 /* === END RESPONSIVE VIEW === */
 
-/* === INV COL WIDTHS (KLIK-DOC) === */
-body.kd-orient-portrait table {
-  table-layout: auto !important;
+/* === SHEET TYPOGRAPHY LOCK (KLIK-DOC) === */
+body.kd-orient-portrait .kd-edge-frame,
+body.kd-orient-portrait .kd-preview-frame,
+body.kd-orient-portrait .kd-sheet-box,
+body.kd-orient-portrait .kd-doc-viewport {
+  overflow: hidden !important;
+  max-width: 794px !important;
   width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  background: #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
 }
-body.kd-orient-portrait th,
-body.kd-orient-portrait td {
-  overflow-wrap: normal !important;
+
+body.kd-orient-portrait .kd-sheet-lock {
+  width: 794px !important;
+  min-width: 794px !important;
+  max-width: 794px !important;
+  transform-origin: top left !important;
+  background: #fff !important;
+  padding: 24px 28px !important;
+  box-sizing: border-box !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+}
+
+body.kd-orient-portrait .kd-sheet-lock table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+  font-size: 12px !important;
+}
+
+body.kd-orient-portrait .kd-sheet-lock th,
+body.kd-orient-portrait .kd-sheet-lock td {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  padding: 6px 7px !important;
   word-break: normal !important;
-  font-size: 11px !important;
-  padding: 5px 4px !important;
+  overflow-wrap: normal !important;
 }
-/* Задаём нормальные пропорции колонкам таблицы товаров/услуг в счёте */
-body.kd-orient-portrait table:last-of-type th:nth-child(1),
-body.kd-orient-portrait table:last-of-type td:nth-child(1) { width: 6% !important; }   /* № */
-body.kd-orient-portrait table:last-of-type th:nth-child(2),
-body.kd-orient-portrait table:last-of-type td:nth-child(2) { width: 12% !important; }  /* Код */
-body.kd-orient-portrait table:last-of-type th:nth-child(3),
-body.kd-orient-portrait table:last-of-type td:nth-child(3) { width: 34% !important; }  /* Наименование */
-body.kd-orient-portrait table:last-of-type th:nth-child(4),
-body.kd-orient-portrait table:last-of-type td:nth-child(4) { width: 9% !important; }   /* Ед. */
-body.kd-orient-portrait table:last-of-type th:nth-child(5),
-body.kd-orient-portrait table:last-of-type td:nth-child(5) { width: 11% !important; }  /* Кол-во */
-body.kd-orient-portrait table:last-of-type th:nth-child(6),
-body.kd-orient-portrait table:last-of-type td:nth-child(6) { width: 14% !important; }  /* Цена */
-body.kd-orient-portrait table:last-of-type th:nth-child(7),
-body.kd-orient-portrait table:last-of-type td:nth-child(7) { width: 14% !important; }  /* Сумма */
-/* === END INV COL WIDTHS === */
+
+@media print {
+  body.kd-orient-portrait .kd-edge-frame,
+  body.kd-orient-portrait .kd-preview-frame,
+  body.kd-orient-portrait .kd-sheet-box,
+  body.kd-orient-portrait .kd-doc-viewport {
+    overflow: visible !important;
+    background: #fff !important;
+    height: auto !important;
+    max-width: none !important;
+  }
+  body.kd-orient-portrait .kd-sheet-lock {
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}
+/* === END SHEET TYPOGRAPHY LOCK === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1788,6 +1824,37 @@ body.kd-orient-portrait table:last-of-type td:nth-child(7) { width: 14% !importa
   });
   window.addEventListener('resize', () => setTimeout(normalizeViews, 100));
   window.addEventListener('load', () => setTimeout(normalizeViews, 180));
+})();
+</script>
+
+<script id="kdSheetScaleScript">
+(function(){
+  const SHEET_W = 794;
+
+  function lockInvoiceSheet(){
+    if (!document.body.classList.contains('kd-orient-portrait')) return;
+    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-sheet-box, .kd-doc-viewport').forEach(frame => {
+      if (frame.offsetParent === null) return;
+      const sheet = frame.firstElementChild;
+      if (!sheet) return;
+      sheet.classList.add('kd-sheet-lock');
+      const avail = Math.max(frame.clientWidth - 12, 240);
+      const scale = Math.min(1, avail / SHEET_W);
+      sheet.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      sheet.style.width = SHEET_W + 'px';
+      const h = sheet.scrollHeight || sheet.offsetHeight || 900;
+      frame.style.height = Math.ceil(h * scale + 16) + 'px';
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tab], [data-kd-tab]')) {
+      setTimeout(lockInvoiceSheet, 80);
+      setTimeout(lockInvoiceSheet, 260);
+    }
+  });
+  window.addEventListener('resize', () => setTimeout(lockInvoiceSheet, 100));
+  window.addEventListener('load', () => setTimeout(lockInvoiceSheet, 180));
 })();
 </script>
 
