@@ -205,35 +205,64 @@
 </head>
 <body>
 <!-- KLIK-DOC PWA WIDGET -->
-<div id="kd-pwa-box" style="margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:#0f172a;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:system-ui,-apple-system,sans-serif;font-size:13px">
-  <div><strong>Клик-Док на экране</strong><div style="opacity:.8;font-size:12px">Быстрый доступ как иконка/виджет</div></div>
-  <button type="button" id="kd-install-btn" style="padding:7px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap">Добавить на экран</button>
+<div id="kd-pwa-box" style="display:none;margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:#0f172a;color:#fff;gap:10px;align-items:center;justify-content:space-between;font-family:system-ui,-apple-system,sans-serif;font-size:13px">
+  <div style="flex:1;min-width:0"><strong>Клик-Док на экране</strong><div style="opacity:.8;font-size:12px">Быстрый доступ как иконка</div></div>
+  <button type="button" id="kd-install-btn" style="padding:7px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap">Добавить</button>
+  <button type="button" id="kd-pwa-close" aria-label="Закрыть" style="padding:4px 8px;border-radius:6px;border:0;background:transparent;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer">×</button>
 </div>
 <script>
 (function(){
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(()=>{});
   }
+  const box = document.getElementById("kd-pwa-box");
+  const btn = document.getElementById("kd-install-btn");
+  const closeBtn = document.getElementById("kd-pwa-close");
+  if (!box) return;
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  let isHidden = false;
+  try { isHidden = localStorage.getItem("kd_pwa_hide") === "1"; } catch (e) {}
+
+  // Не показываем, если уже открыто как приложение или пользователь закрыл плашку
+  if (!isStandalone && !isHidden) {
+    box.style.display = "flex";
+  }
+
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    if (!isStandalone && !isHidden) box.style.display = "flex";
   });
-  const btn = document.getElementById("kd-install-btn");
-  if (!btn) return;
-  btn.onclick = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      return;
-    }
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    alert(isIOS
-      ? "На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить»."
-      : "В меню браузера (⋮) выберите «Добавить на главный экран» или «Установить приложение»."
-    );
-  };
+  window.addEventListener("appinstalled", () => {
+    box.style.display = "none";
+    try { localStorage.setItem("kd_pwa_hide", "1"); } catch (e) {}
+  });
+
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      box.style.display = "none";
+      try { localStorage.setItem("kd_pwa_hide", "1"); } catch (e) {}
+    };
+  }
+  if (btn) {
+    btn.onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(isIOS
+        ? "На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить»."
+        : "В меню браузера (⋮) выберите «Добавить на главный экран» или «Установить приложение»."
+      );
+    };
+  }
 })();
 </script>
 
