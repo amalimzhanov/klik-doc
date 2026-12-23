@@ -13,3 +13,5 @@ self.addEventListener("fetch", (e) => {
     }).catch(() => caches.match(e.request))
   );
 });
+
+// cache bump 2026-12-23

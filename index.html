@@ -951,57 +951,41 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
-<!-- KLIK-DOC HIDE RECEIVER -->
+<!-- KLIK-DOC CLEAN FIELDS -->
 <script>
 (function(){
-  function hideReceiverField() {
-    const labels = Array.from(document.querySelectorAll("label, div, span, p"));
-    const label = labels.find(el => {
+  function hideByLabelText(prefixes, forceSelectZero) {
+    const nodes = Array.from(document.querySelectorAll("label, div, span, p, th, td"));
+    for (const el of nodes) {
+      if (el.children.length > 2) continue;
       const t = (el.textContent || "").trim();
-      return t.startsWith("Принимающая сторона в КС-3") && t.length < 60;
-    });
-    if (!label) return;
-    // Скрываем обёртку поля, но оставляем сам select в DOM с первым значением ("Заказчик")
-    const fieldWrap = label.closest(".field, .form-group, .col, .grid-item") || label.parentElement;
-    if (fieldWrap) {
-      const sel = fieldWrap.querySelector("select");
-      if (sel && sel.options.length > 0) {
-        sel.selectedIndex = 0;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      if (!prefixes.some(pr => t.startsWith(pr))) continue;
+      const ctrl = el.querySelector("select, input, textarea")
+        || (el.parentElement && el.parentElement.querySelector("select, input, textarea"));
+      const wrap = (ctrl && ctrl.closest(".field, .form-group, .col, .grid-item, .input-group, label"))
+        || el.closest(".field, .form-group, .col, .grid-item, .input-group")
+        || el.parentElement;
+      if (forceSelectZero && ctrl && ctrl.tagName === "SELECT" && ctrl.options.length > 0) {
+        ctrl.selectedIndex = 0;
+        ctrl.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      fieldWrap.style.display = "none";
+      if (wrap && wrap !== document.body) {
+        wrap.style.display = "none";
+      }
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(hideReceiverField, 100));
-  } else {
-    setTimeout(hideReceiverField, 100);
-  }
-})();
-</script>
-
-<!-- KLIK-DOC HIDE REF_SIGNER -->
-<script>
-(function(){
-  function hideRefSignerField() {
-    const nodes = Array.from(document.querySelectorAll("label, div, span, p"));
-    const label = nodes.find(el => {
-      const t = (el.textContent || "").trim();
-      return t === "Должность и ФИО (справочно)" || t.startsWith("Должность и ФИО (справочно)");
-    });
-    if (!label) return;
-    const wrap = label.closest(".field, .form-group, .col, .grid-item, .input-group") || label.parentElement;
-    if (wrap) {
-      wrap.style.display = "none";
-    }
+  function applyCleanFields() {
+    hideByLabelText(["Принимающая сторона в КС-3"], true);
+    hideByLabelText(["Должность и ФИО (справочно)"], false);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(hideRefSignerField, 100));
+    document.addEventListener("DOMContentLoaded", () => setTimeout(applyCleanFields, 150));
   } else {
-    setTimeout(hideRefSignerField, 100);
+    setTimeout(applyCleanFields, 150);
   }
+  setTimeout(applyCleanFields, 800);
 })();
 </script>
 
