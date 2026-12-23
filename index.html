@@ -366,7 +366,7 @@
         <div class="grid">
           <div><label>Наименование (ТОО / ИП)</label><input id="p_name" placeholder="Введите наименование" /></div>
           <div><label>БИН / ИИН (12 цифр)</label><input id="p_bin" placeholder="12 цифр" inputmode="numeric" /></div>
-          <div><label>Адрес</label><input id="p_addr" placeholder="Город, улица, дом" /></div>
+          <div><label>Адрес</label><input id="p_addr" placeholder="Город, улица, дом" / list="kz-cities"></div>
           <div><label>Банк бенефициара</label><input id="p_bank" placeholder="Название банка" /></div>
           <div><label>ИИК (KZ...)</label><input id="p_iik" placeholder="KZ..." /></div>
           <div><label>БИК (всегда заглавными)</label><input id="p_bik" placeholder="Например: HSBKKZKX" autocapitalize="characters" spellcheck="false" /></div>
@@ -398,8 +398,8 @@
         <div class="grid">
           <div><label>Наименование заказчика</label><input id="z_name" placeholder="Введите заказчика" /></div>
           <div><label>БИН / ИИН заказчика (12 цифр)</label><input id="z_bin" placeholder="12 цифр" inputmode="numeric" /></div>
-          <div><label>Адрес заказчика</label><input id="z_addr" placeholder="Город, улица, дом" /></div>
-          <div><label>Наименование объекта</label><input id="z_obj" placeholder="ЖК / Адрес объекта" /></div>
+          <div><label>Адрес заказчика</label><input id="z_addr" placeholder="Город, улица, дом" / list="kz-cities"></div>
+          <div><label>Наименование объекта</label><input id="z_obj" placeholder="ЖК / Адрес объекта" / list="kz-cities"></div>
           <div><label>Договор № (пусто — без договора)</label><input id="d_dog_num" placeholder="Например: 1" /></div>
           <div><label>Дата договора</label><input id="d_dog_date" type="date" /></div>
           <div><label>Номер документа (Р-1 / Счёт)</label><input id="d_num" value="1" /></div>
@@ -1014,5 +1014,43 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
+<datalist id="kz-cities">
+  <option value="г. Астана, ">
+  <option value="г. Алматы, ">
+  <option value="г. Шымкент, ">
+  <option value="г. Актау, ">
+  <option value="г. Актобе, ">
+  <option value="г. Атырау, ">
+  <option value="г. Караганда, ">
+  <option value="г. Кокшетау, ">
+  <option value="г. Костанай, ">
+  <option value="г. Кызылорда, ">
+  <option value="г. Павлодар, ">
+  <option value="г. Петропавловск, ">
+  <option value="г. Семей, ">
+  <option value="г. Талдыкорган, ">
+  <option value="г. Тараз, ">
+  <option value="г. Туркестан, ">
+  <option value="г. Уральск, ">
+  <option value="г. Усть-Каменогорск, ">
+  <option value="г. Жезказган, ">
+  <option value="г. Конаев, ">
+  <option value="г. Щучинск, ">
+  <option value="г. Балхаш, ">
+  <option value="г. Темиртау, ">
+  <option value="г. Экибастуз, ">
+  <option value="г. Рудный, ">
+  <option value="г. Жанаозен, ">
+  <option value="г. Сатпаев, ">
+  <option value="г. Кентау, ">
+  <option value="г. Аксу, ">
+  <option value="г. Риддер, ">
+  <option value="г. Степногорск, ">
+  <option value="г. Байконыр, ">
+  <option value="г. Кульсары, ">
+  <option value="г. Каскелен, ">
+  <option value="г. Талгар, ">
+  <option value="г. Сарыагаш, ">
+</datalist>
 </body>
 </html>
