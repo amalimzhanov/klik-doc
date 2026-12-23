@@ -204,6 +204,39 @@
 </script>
 </head>
 <body>
+<!-- KLIK-DOC PWA WIDGET -->
+<div id="kd-pwa-box" style="margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:#0f172a;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:system-ui,-apple-system,sans-serif;font-size:13px">
+  <div><strong>Клик-Док на экране</strong><div style="opacity:.8;font-size:12px">Быстрый доступ как иконка/виджет</div></div>
+  <button type="button" id="kd-install-btn" style="padding:7px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap">Добавить на экран</button>
+</div>
+<script>
+(function(){
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  const btn = document.getElementById("kd-install-btn");
+  if (!btn) return;
+  btn.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(isIOS
+      ? "На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить»."
+      : "В меню браузера (⋮) выберите «Добавить на главный экран» или «Установить приложение»."
+    );
+  };
+})();
+</script>
+
 <header>
     <div class="head-in">
       <h1>Клик-Док</h1>
