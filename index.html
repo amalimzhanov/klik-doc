@@ -174,98 +174,52 @@
       .inv-page { max-width:none; border:none; border-radius:0; padding:0; margin:0; }
       tr { page-break-inside:avoid; }
     }
-  /* === PRINT MIRROR VIEW (KLIK-DOC) === */
-.kd-zoom-bar, .kd-fs-bar { display: none !important; }
-
-.kd-print-toolbar {
-  display: none;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 8px 0 10px;
+  /* === DOCK PRINT FIX (KLIK-DOC) === */
+#kdMobileDock {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 10000 !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 6px !important;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+  background: #0b1324 !important;
+  border-top: 1px solid rgba(255,255,255,.16) !important;
+  box-sizing: border-box !important;
 }
-body.kd-doc-mode .kd-print-toolbar {
-  display: flex;
+#kdMobileDock button {
+  appearance: none !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  background: #162238 !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  padding: 9px 4px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  cursor: pointer !important;
 }
-.kd-pm-btn {
-  border: none;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  background: #0f172a;
-  color: #fff;
+#kdMobileDock button.kd-active {
+  background: #1d5bff !important;
+  border-color: #60a5fa !important;
 }
-.kd-pm-btn.primary {
-  background: #1d5bff;
+#kdPrintFab {
+  position: fixed !important;
+  right: 12px !important;
+  bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+  z-index: 9999 !important;
 }
-
-.kd-mirror-stage {
-  display: none;
-  width: 100%;
-  background: #475569;
-  border-radius: 12px;
-  padding: 12px 0;
-  box-sizing: border-box;
-  overflow: hidden;
+body {
+  padding-bottom: 118px !important;
 }
-body.kd-doc-mode .kd-mirror-stage {
-  display: block;
-}
-.kd-mirror-paper {
-  transform-origin: top left;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  box-sizing: border-box;
-  padding: 18px 22px;
-}
-.kd-mirror-paper table,
-.kd-mirror-paper th,
-.kd-mirror-paper td {
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-}
-
-/* Полноэкранный режим просмотра как при печати */
-body.kd-pm-fullscreen header,
-body.kd-pm-fullscreen #kdMobileDock,
-body.kd-pm-fullscreen .print-bar {
-  display: none !important;
-}
-body.kd-pm-fullscreen {
-  background: #1e293b !important;
-  padding: 10px !important;
-}
-body.kd-pm-fullscreen .kd-mirror-stage {
-  border-radius: 8px;
-}
-#kdExitPmFs {
-  display: none;
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  z-index: 10002;
-  border: none;
-  border-radius: 999px;
-  padding: 9px 15px;
-  font-size: 13px;
-  font-weight: 700;
-  background: #0f172a;
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-}
-body.kd-pm-fullscreen #kdExitPmFs {
-  display: inline-flex;
-}
-
 @media print {
-  .kd-print-toolbar, .kd-mirror-stage, #kdExitPmFs, #kdMobileDock, #kdPrintFab {
+  #kdMobileDock, #kdPrintFab, .kd-print-toolbar, .kd-mirror-stage {
     display: none !important;
   }
 }
-/* === END PRINT MIRROR === */
+/* === END DOCK PRINT FIX === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1265,115 +1219,43 @@ body.kd-pm-fullscreen #kdExitPmFs {
 </script>
 
 <button id="kdPrintFab" type="button" onclick="window.print()">Печать / PDF</button>
-<nav id="kdMobileDock" aria-label="Переключение документов">
-  <button type="button" data-kd-tab="edit" onclick="kdSwitchTab('edit')">Заполнение</button>
-  <button type="button" data-kd-tab="r1" onclick="kdSwitchTab('r1')">Р-1</button>
-  <button type="button" data-kd-tab="ks3" onclick="kdSwitchTab('ks3')">КС-3</button>
-  <button type="button" data-kd-tab="f2" onclick="kdSwitchTab('f2')">№2</button>
-  <button type="button" data-kd-tab="inv" onclick="kdSwitchTab('inv')">Счёт</button>
-</nav>
 <button id="kdExitPmFs" type="button" onclick="kdSetMirrorFullscreen(false)">✕ Закрыть</button>
-<script id="kdPrintMirrorScript">
+
+<nav id="kdMobileDock" aria-label="Документы и печать">
+  <button type="button" data-kd-tab="edit" onclick="kdOpenAndPrint('edit', false)">Заполнение</button>
+  <button type="button" data-kd-tab="r1" onclick="kdOpenAndPrint('r1', true)">Р-1</button>
+  <button type="button" data-kd-tab="ks3" onclick="kdOpenAndPrint('ks3', true)">КС-3</button>
+  <button type="button" data-kd-tab="f2" onclick="kdOpenAndPrint('f2', true)">№2</button>
+  <button type="button" data-kd-tab="inv" onclick="kdOpenAndPrint('inv', true)">Счёт</button>
+</nav>
+<script id="kdDockPrintScript">
 (function(){
-  const DOC_TABS = ['r1', 'ks3', 'f2', 'inv'];
-  const LANDSCAPE_W = 1122; // A4 альбомный в px
-  const PORTRAIT_W  = 794;  // A4 книжный в px
-
-  function currentTab(){
-    const active = document.querySelector('#kdMobileDock button.kd-active, button[data-tab].active');
-    return active ? (active.getAttribute('data-kd-tab') || active.getAttribute('data-tab')) : 'edit';
-  }
-
-  function findDocSource(tab){
-    const map = { r1: '.r1-code', ks3: '.ks3-code', f2: '.f2-label' };
-    if (map[tab]) {
-      const marker = document.querySelector(map[tab]);
-      if (marker) {
-        return marker.closest('section, .card, .panel, .doc-wrap, .print-area, [id*="tab"], [class*="tab"]') || marker.parentElement;
-      }
-    }
-    const tables = Array.from(document.querySelectorAll('table')).filter(t => !t.closest('form, #kdMobileDock'));
-    return tables.length ? (tables[tables.length - 1].closest('section, .card, .panel, .doc-wrap') || tables[tables.length - 1].parentElement) : null;
-  }
-
-  function ensureStage(){
-    let toolbar = document.getElementById('kdPrintToolbar');
-    if (!toolbar) {
-      toolbar = document.createElement('div');
-      toolbar.id = 'kdPrintToolbar';
-      toolbar.className = 'kd-print-toolbar no-print';
-      toolbar.innerHTML =
-        '<button type="button" class="kd-pm-btn primary" onclick="kdSetMirrorFullscreen(true)">⛶ На весь экран</button>' +
-        '<button type="button" class="kd-pm-btn" onclick="window.print()">Печать / PDF</button>';
-    }
-    let stage = document.getElementById('kdMirrorStage');
-    if (!stage) {
-      stage = document.createElement('div');
-      stage.id = 'kdMirrorStage';
-      stage.className = 'kd-mirror-stage no-print';
-      stage.innerHTML = '<div id="kdMirrorPaper" class="kd-mirror-paper"></div>';
-    }
-    const dock = document.getElementById('kdMobileDock');
-    if (dock && dock.parentNode) {
-      dock.parentNode.insertBefore(stage, dock);
-      dock.parentNode.insertBefore(toolbar, stage);
-    } else {
-      document.body.appendChild(toolbar);
-      document.body.appendChild(stage);
-    }
-    return { toolbar, stage, paper: document.getElementById('kdMirrorPaper') };
-  }
-
-  function renderMirror(){
-    const tab = currentTab();
-    const isDoc = DOC_TABS.includes(tab);
-    document.body.classList.toggle('kd-doc-mode', isDoc);
-    if (!isDoc) {
-      kdSetMirrorFullscreen(false);
-      return;
-    }
-
-    const { stage, paper } = ensureStage();
-    const src = findDocSource(tab);
-    if (!src) return;
-
-    const clone = src.cloneNode(true);
-    clone.querySelectorAll('button, .print-bar, .kd-zoom-bar, .kd-fs-bar, .no-print').forEach(el => el.remove());
-
-    const baseW = tab === 'inv' ? PORTRAIT_W : LANDSCAPE_W;
-    paper.innerHTML = '';
-    paper.style.width = baseW + 'px';
-    paper.style.transform = 'none';
-    paper.appendChild(clone);
-
-    // Скрываем сырые таблицы/редакторы в режиме просмотра, оставляя чистый лист
-    document.querySelectorAll('.kd-sheet-box, .kd-doc-viewport').forEach(el => {
-      el.style.display = 'none';
+  function setActive(tab){
+    document.querySelectorAll('#kdMobileDock button').forEach(b => {
+      b.classList.toggle('kd-active', b.getAttribute('data-kd-tab') === tab);
     });
-
-    const stageW = Math.max(stage.clientWidth - 24, 260);
-    const scale = Math.min(1, stageW / baseW);
-    paper.style.transform = `scale(${scale.toFixed(4)})`;
-
-    const realH = paper.scrollHeight || paper.offsetHeight || 720;
-    stage.style.height = Math.ceil(realH * scale + 24) + 'px';
   }
 
-  window.kdSetMirrorFullscreen = function(on){
-    document.body.classList.toggle('kd-pm-fullscreen', Boolean(on));
-    if (document.body.classList.contains('kd-doc-mode')) {
-      setTimeout(renderMirror, 60);
+  window.kdOpenAndPrint = function(tab, autoPrint){
+    if (typeof window.showTab === 'function') {
+      window.showTab(tab);
+    } else {
+      const btn = document.querySelector('button[data-tab="' + tab + '"]');
+      if (btn) btn.click();
+    }
+    setActive(tab);
+    if (autoPrint) {
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        window.print();
+      }, 260);
     }
   };
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-tab], [data-kd-tab]')) {
-      setTimeout(renderMirror, 60);
-      setTimeout(renderMirror, 220);
-    }
+  window.addEventListener('load', () => {
+    const active = document.querySelector('button[data-tab].active');
+    setActive(active ? active.getAttribute('data-tab') : 'edit');
   });
-  window.addEventListener('resize', () => setTimeout(renderMirror, 120));
-  window.addEventListener('load', () => setTimeout(renderMirror, 200));
 })();
 </script>
 
