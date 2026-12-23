@@ -1018,28 +1018,28 @@ html, body {
         <h3>4. История документов (для текущей пары БИН)</h3>
         <div id="histBox"></div>
         <div class="bar">
-          <button class="ok" onclick="fixDocument()">Зафиксировать документ в истории (следующий номер +1)</button>
+          <button class="ok" onclick="KlikDocPaywall.guardDocumentAction(function(){ fixDocument(); })">Зафиксировать документ в истории (следующий номер +1)</button>
         </div>
       </div>
     </section>
 
     <section id="tab-r1" class="hidden">
-      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="window.print()">Печать / PDF (Р-1, альбом)</button></div>
+      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="KlikDocPaywall.guardDocumentAction(function(){ window.print(); })">Печать / PDF (Р-1, альбом)</button></div>
       <div class="r1-scroll"><div class="r1-page" id="r1Sheet"></div></div>
     </section>
 
     <section id="tab-ks3" class="hidden">
-      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="window.print()">Печать / PDF (КС-3, альбом)</button></div>
+      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="KlikDocPaywall.guardDocumentAction(function(){ window.print(); })">Печать / PDF (КС-3, альбом)</button></div>
       <div class="ks3-scroll"><div class="ks3-page" id="ks3Sheet"></div></div>
     </section>
 
     <section id="tab-f2" class="hidden">
-      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="window.print()">Печать / PDF (Форма №2, альбом)</button></div>
+      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="KlikDocPaywall.guardDocumentAction(function(){ window.print(); })">Печать / PDF (Форма №2, альбом)</button></div>
       <div class="f2-scroll"><div class="f2-page" id="f2Sheet"></div></div>
     </section>
 
     <section id="tab-inv" class="hidden">
-      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="window.print()">Печать / PDF (Счёт)</button></div>
+      <div class="no-print bar" style="margin-bottom:10px;"><button class="primary" onclick="KlikDocPaywall.guardDocumentAction(function(){ window.print(); })">Печать / PDF (Счёт)</button></div>
       <div class="inv-scroll"><div class="inv-page" id="invSheet"></div></div>
     </section>
   </main>
@@ -1766,7 +1766,7 @@ html, body {
 })();
 </script>
 
-<button id="kdPrintFab" type="button" onclick="window.print()">Печать / PDF</button>
+<button id="kdPrintFab" type="button" onclick="KlikDocPaywall.guardDocumentAction(function(){ window.print(); })">Печать / PDF</button>
 <nav id="kdMobileDock" aria-label="Документы и печать">
   <button type="button" data-kd-tab="edit" onclick="kdOpenAndPrint('edit', false)">Заполнение</button>
   <button type="button" data-kd-tab="r1" onclick="kdOpenAndPrint('r1', true)">Р-1</button>
@@ -2055,5 +2055,7 @@ html, body {
 })();
 </script>
 
+
+<script src="./paywall.js"></script>
 </body>
 </html>
