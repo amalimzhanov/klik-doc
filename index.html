@@ -202,50 +202,6 @@
     overflow-wrap: break-word !important;
   }
 </style>
-<style id="kd-simple-ui">
-  details.kd-fold {
-    margin: 10px 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    background: #f8fafc;
-    padding: 8px 12px;
-  }
-  details.kd-fold > summary {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
-    color: #334155;
-    list-style: none;
-  }
-  details.kd-fold[open] > summary {
-    margin-bottom: 8px;
-  }
-  .kd-quick-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin: 8px 0 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    font-size: 13px;
-  }
-  .kd-quick-bar button {
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid #2563eb;
-    background: #2563eb;
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .kd-quick-bar button.secondary {
-    background: #fff;
-    color: #1e3a8a;
-  }
-</style>
 </head>
 <body>
 <!-- KLIK-DOC PWA WIDGET -->
@@ -995,67 +951,5 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
-<!-- KLIK-DOC SIMPLE UI -->
-<script>
-(function(){
-  function foldBlockByText(needle, summaryText) {
-    const all = Array.from(document.querySelectorAll("h1,h2,h3,h4,div,section,p"));
-    const label = all.find(el => {
-      if (el.closest("details.kd-fold")) return false;
-      const t = (el.textContent || "").trim();
-      return t.startsWith(needle) && t.length < 140;
-    });
-    if (!label) return;
-    // Ищем ближайший блок-карточку, а если его нет — родителя
-    const box = label.closest(".card, .box, .panel, .section, section") || label.parentElement;
-    if (!box || !box.parentElement || box.closest("details.kd-fold")) return;
-
-    const details = document.createElement("details");
-    details.className = "kd-fold";
-    const summary = document.createElement("summary");
-    summary.textContent = summaryText;
-    details.appendChild(summary);
-
-    box.parentElement.insertBefore(details, box);
-    details.appendChild(box);
-  }
-
-  function addQuickBar() {
-    if (document.getElementById("kd-quick-bar")) return;
-    const target = document.querySelector(".tabs, nav, header") || document.body.firstElementChild;
-    if (!target || !target.parentElement) return;
-    const bar = document.createElement("div");
-    bar.id = "kd-quick-bar";
-    bar.className = "kd-quick-bar";
-    bar.innerHTML =
-      '<span><strong>Быстрый старт:</strong> заполните название, БИН и работы — доп. блоки свёрнуты.</span>' +
-      '<button type="button" class="secondary" id="kd-toggle-all">Показать доп. поля</button>';
-    target.insertAdjacentElement("afterend", bar);
-
-    const btn = document.getElementById("kd-toggle-all");
-    if (btn) {
-      btn.onclick = function() {
-        const folds = Array.from(document.querySelectorAll("details.kd-fold"));
-        const openNow = folds.some(d => !d.open);
-        folds.forEach(d => d.open = openNow);
-        btn.textContent = openNow ? "Скрыть доп. поля" : "Показать доп. поля";
-      };
-    }
-  }
-
-  function run() {
-    addQuickBar();
-    foldBlockByText("Данные и резервная копия", "Резервная копия и настройки (JSON)");
-    foldBlockByText("4. История документов", "История документов (свёрнуто)");
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(run, 300));
-  } else {
-    setTimeout(run, 300);
-  }
-})();
-</script>
-
 </body>
 </html>
