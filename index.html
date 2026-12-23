@@ -998,69 +998,61 @@
 <!-- KLIK-DOC SIMPLE UI -->
 <script>
 (function(){
-  function wrapSection(headingText, summaryText, openByDefault) {
-    const nodes = Array.from(document.querySelectorAll("h2, h3, div, section"));
-    const heading = nodes.find(el => {
+  function foldBlockByText(needle, summaryText) {
+    const all = Array.from(document.querySelectorAll("h1,h2,h3,h4,div,section,p"));
+    const label = all.find(el => {
       if (el.closest("details.kd-fold")) return false;
       const t = (el.textContent || "").trim();
-      return t === headingText || t.startsWith(headingText);
+      return t.startsWith(needle) && t.length < 140;
     });
-    if (!heading || !heading.parentElement) return;
-    const parent = heading.parentElement;
+    if (!label) return;
+    // Ищем ближайший блок-карточку, а если его нет — родителя
+    const box = label.closest(".card, .box, .panel, .section, section") || label.parentElement;
+    if (!box || !box.parentElement || box.closest("details.kd-fold")) return;
+
     const details = document.createElement("details");
     details.className = "kd-fold";
-    if (openByDefault) details.open = true;
     const summary = document.createElement("summary");
     summary.textContent = summaryText;
     details.appendChild(summary);
 
-    // Захватываем заголовок и следующие элементы до следующего крупного раздела
-    const siblings = Array.from(parent.children);
-    const idx = siblings.indexOf(heading);
-    if (idx === -1) return;
-    const toMove = [heading];
-    for (let i = idx + 1; i < siblings.length; i++) {
-      const s = siblings[i];
-      if (/^(1\.|2\.|3\.|4\.)/.test((s.textContent || "").trim())) break;
-      if (s.matches("h1, h2, h3")) break;
-      toMove.push(s);
-      if (toMove.length > 6) break;
-    }
-    parent.insertBefore(details, heading);
-    toMove.forEach(el => details.appendChild(el));
+    box.parentElement.insertBefore(details, box);
+    details.appendChild(box);
   }
 
   function addQuickBar() {
     if (document.getElementById("kd-quick-bar")) return;
-    const firstTab = document.querySelector("#tab-fill, [data-tab='fill'], .tab-pane, main, body");
-    const anchor = document.querySelector("h1, .tabs, nav");
-    if (!anchor || !anchor.parentElement) return;
+    const target = document.querySelector(".tabs, nav, header") || document.body.firstElementChild;
+    if (!target || !target.parentElement) return;
     const bar = document.createElement("div");
     bar.id = "kd-quick-bar";
     bar.className = "kd-quick-bar";
-    bar.innerHTML = `
-      <span><strong>Быстрый старт:</strong> заполните название, БИН и работы — остальное можно не трогать.</span>
-      <button type="button" class="secondary" id="kd-toggle-all">Показать доп. поля</button>
-    `;
-    anchor.insertAdjacentElement("afterend", bar);
-    document.getElementById("kd-toggle-all").onclick = function() {
-      const folds = Array.from(document.querySelectorAll("details.kd-fold"));
-      const shouldOpen = folds.some(d => !d.open);
-      folds.forEach(d => d.open = shouldOpen);
-      this.textContent = shouldOpen ? "Скрыть доп. поля" : "Показать доп. поля";
-    };
+    bar.innerHTML =
+      '<span><strong>Быстрый старт:</strong> заполните название, БИН и работы — доп. блоки свёрнуты.</span>' +
+      '<button type="button" class="secondary" id="kd-toggle-all">Показать доп. поля</button>';
+    target.insertAdjacentElement("afterend", bar);
+
+    const btn = document.getElementById("kd-toggle-all");
+    if (btn) {
+      btn.onclick = function() {
+        const folds = Array.from(document.querySelectorAll("details.kd-fold"));
+        const openNow = folds.some(d => !d.open);
+        folds.forEach(d => d.open = openNow);
+        btn.textContent = openNow ? "Скрыть доп. поля" : "Показать доп. поля";
+      };
+    }
   }
 
-  function init() {
+  function run() {
     addQuickBar();
-    wrapSection("Данные и резервная копия", "Резервная копия и настройки (JSON)", false);
-    wrapSection("4. История документов", "История документов (свёрнуто)", false);
+    foldBlockByText("Данные и резервная копия", "Резервная копия и настройки (JSON)");
+    foldBlockByText("4. История документов", "История документов (свёрнуто)");
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(init, 150));
+    document.addEventListener("DOMContentLoaded", () => setTimeout(run, 300));
   } else {
-    setTimeout(init, 150);
+    setTimeout(run, 300);
   }
 })();
 </script>
