@@ -1065,14 +1065,19 @@
     return d;
   }
 
-  function showGate(mode, msg) {
+  function ensureOverlay() {
     let el = document.getElementById("kd-gate-overlay");
     if (!el) {
       el = document.createElement("div");
       el.id = "kd-gate-overlay";
-      el.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
-      document.body.appendChild(el);
+      el.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+      (document.body || document.documentElement).appendChild(el);
     }
+    return el;
+  }
+
+  function showGate(mode, msg) {
+    const el = ensureOverlay();
     const saved = JSON.parse(localStorage.getItem(LS_USER) || "{}");
     if (mode === "blocked") {
       el.innerHTML = `
@@ -1112,10 +1117,14 @@
       }
       err.style.display = "none";
       const btn = el.querySelector("#kd-g-btn");
-      btn.disabled = true; btn.textContent = "Проверка...";
+      btn.disabled = true; btn.textContent = "Отправка...";
       const payload = {
         action: "register",
-        name, phone, company, bin,
+        name,
+        phone,
+        company,
+        bin,
+        email: "",
         device: navigator.userAgent
       };
       try {
@@ -1125,16 +1134,19 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-      } catch (e) {}
+      } catch (e) {
+        console.warn("GAS POST error:", e);
+      }
       localStorage.setItem(LS_USER, JSON.stringify({ name, phone, company, bin }));
       el.remove();
-      checkStatus(phone);
+      checkStatus(phone, bin);
     };
   }
 
-  async function checkStatus(phone) {
+  async function checkStatus(phone, bin) {
     try {
-      const res = await fetch(GAS_URL + "?phone=" + encodeURIComponent(phone) + "&t=" + Date.now());
+      const q = new URLSearchParams({ phone: phone || "", bin: bin || "", t: String(Date.now()) });
+      const res = await fetch(GAS_URL + "?" + q.toString());
       const text = await res.text();
       if (text && /blocked|заблок/i.test(text)) {
         showGate("blocked", "Доступ по номеру " + phone + " сейчас приостановлен.");
@@ -1142,20 +1154,21 @@
     } catch (e) {}
   }
 
-  function kdInitGate() {
+  function initGate() {
     const saved = JSON.parse(localStorage.getItem(LS_USER) || "null");
     if (!saved || !saved.phone) {
       showGate("login");
     } else {
-      checkStatus(saved.phone);
+      checkStatus(saved.phone, saved.bin);
     }
   }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", kdInitGate, { once: true });
+    document.addEventListener("DOMContentLoaded", initGate, { once: true });
   } else {
-    kdInitGate();
+    initGate();
   }
-}})();
+})();
 </script>
 </body>
 </html>
