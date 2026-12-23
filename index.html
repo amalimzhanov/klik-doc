@@ -221,6 +221,29 @@ body {
 }
 /* === END DOCK PRINT FIX === */
 
+/* === DOC ORIENTATION (KLIK-DOC) === */
+body.kd-orient-landscape .kd-sheet-box,
+body.kd-orient-landscape .kd-mirror-stage {
+  max-width: 1122px;
+  margin-left: auto;
+  margin-right: auto;
+}
+body.kd-orient-portrait .kd-sheet-box,
+body.kd-orient-portrait .kd-mirror-stage {
+  max-width: 794px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media print {
+  body.kd-orient-landscape {
+    size: A4 landscape;
+  }
+  body.kd-orient-portrait {
+    size: A4 portrait;
+  }
+}
+/* === END DOC ORIENTATION === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1255,6 +1278,59 @@ body {
   window.addEventListener('load', () => {
     const active = document.querySelector('button[data-tab].active');
     setActive(active ? active.getAttribute('data-tab') : 'edit');
+  });
+})();
+</script>
+
+<script id="kdOrientationScript">
+(function(){
+  const PORTRAIT_TABS = ['inv'];
+  const LANDSCAPE_TABS = ['r1', 'ks3', 'f2'];
+
+  function applyOrientation(tab){
+    const isPortrait = PORTRAIT_TABS.includes(tab);
+    const isLandscape = LANDSCAPE_TABS.includes(tab);
+    document.body.classList.toggle('kd-orient-portrait', isPortrait);
+    document.body.classList.toggle('kd-orient-landscape', isLandscape);
+
+    // Обновляем динамическое @page для корректной альбомной/книжной печати в Chromium/Safari
+    let pageStyle = document.getElementById('kdDynamicPageStyle');
+    if (!pageStyle) {
+      pageStyle = document.createElement('style');
+      pageStyle.id = 'kdDynamicPageStyle';
+      document.head.appendChild(pageStyle);
+    }
+    if (isPortrait) {
+      pageStyle.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    } else if (isLandscape) {
+      pageStyle.textContent = '@page { size: A4 landscape; margin: 10mm; }';
+    } else {
+      pageStyle.textContent = '';
+    }
+  }
+
+  function detectTab(){
+    const active = document.querySelector('#kdMobileDock button.kd-active, button[data-tab].active');
+    return active ? (active.getAttribute('data-kd-tab') || active.getAttribute('data-tab')) : 'edit';
+  }
+
+  const origOpenAndPrint = window.kdOpenAndPrint;
+  if (typeof origOpenAndPrint === 'function') {
+    window.kdOpenAndPrint = function(tab, autoPrint){
+      applyOrientation(tab);
+      return origOpenAndPrint.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab], [data-kd-tab]');
+    if (!btn) return;
+    const tab = btn.getAttribute('data-kd-tab') || btn.getAttribute('data-tab');
+    applyOrientation(tab);
+  });
+
+  window.addEventListener('load', () => {
+    applyOrientation(detectTab());
   });
 })();
 </script>
