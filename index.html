@@ -261,6 +261,62 @@
 }
 /* === END MOBILE DOCK === */
 
+/* === DOC FULLSHEET VIEW (KLIK-DOC) === */
+.kd-doc-viewport {
+  width: 100% !important;
+  height: auto !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.kd-doc-scaler {
+  transform: none !important;
+  width: 100% !important;
+  display: block !important;
+}
+.kd-zoom-bar { display: none !important; }
+
+/* На вкладках документов убираем лишнюю обёртку и показываем лист во весь рост */
+body.kd-doc-mode .card,
+body.kd-doc-mode .panel,
+body.kd-doc-mode .box {
+  border: none !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+body.kd-doc-mode table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 11px !important;
+}
+body.kd-doc-mode .r1-code,
+body.kd-doc-mode .ks3-code,
+body.kd-doc-mode .f2-label,
+body.kd-doc-mode [class*="doc"],
+body.kd-doc-mode [id*="doc"] {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+@media (max-width: 820px) {
+  body.kd-doc-mode {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    padding-bottom: 120px !important;
+    background: #f1f5f9 !important;
+  }
+  body.kd-doc-mode table th,
+  body.kd-doc-mode table td {
+    padding: 3px 4px !important;
+    word-break: break-word !important;
+  }
+}
+/* === END DOC FULLSHEET === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1363,6 +1419,42 @@
     syncActive(activeBtn ? activeBtn.getAttribute('data-tab') : tabs[0]);
     setTimeout(applyFitAndZoom, 200);
   });
+})();
+</script>
+
+<script id="kdFullSheetScript">
+(function(){
+  function updateDocMode(){
+    const active = document.querySelector('button[data-tab].active, #kdMobileDock button.kd-active');
+    const tab = active ? (active.getAttribute('data-tab') || active.getAttribute('data-kd-tab')) : 'edit';
+    const isDoc = ['r1','ks3','f2','inv'].includes(tab);
+    document.body.classList.toggle('kd-doc-mode', isDoc);
+
+    // Разворачиваем вложенные скролл-контейнеры документов, чтобы лист шёл во весь рост
+    document.querySelectorAll('.kd-doc-scaler').forEach(sc => {
+      sc.style.transform = 'none';
+      sc.style.width = '100%';
+    });
+    document.querySelectorAll('.kd-doc-viewport').forEach(vp => {
+      vp.style.height = 'auto';
+      vp.style.background = 'transparent';
+      vp.style.padding = '0';
+    });
+  }
+
+  const prevSwitch = window.kdSwitchTab;
+  window.kdSwitchTab = function(tab){
+    if (typeof prevSwitch === 'function') prevSwitch(tab);
+    else if (typeof window.showTab === 'function') window.showTab(tab);
+    setTimeout(updateDocMode, 50);
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tab], [data-kd-tab]')) {
+      setTimeout(updateDocMode, 60);
+    }
+  });
+  window.addEventListener('load', () => setTimeout(updateDocMode, 150));
 })();
 </script>
 
