@@ -174,54 +174,98 @@
       .inv-page { max-width:none; border:none; border-radius:0; padding:0; margin:0; }
       tr { page-break-inside:avoid; }
     }
-  /* === CLEAN DOC VIEW (KLIK-DOC) === */
+  /* === PRINT MIRROR VIEW (KLIK-DOC) === */
 .kd-zoom-bar, .kd-fs-bar { display: none !important; }
 
-header .tabs,
-header .nav-tabs,
-header [role="tablist"],
-header button[data-tab],
-.print-bar {
-  display: none !important;
+.kd-print-toolbar {
+  display: none;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+body.kd-doc-mode .kd-print-toolbar {
+  display: flex;
+}
+.kd-pm-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #0f172a;
+  color: #fff;
+}
+.kd-pm-btn.primary {
+  background: #1d5bff;
 }
 
-body.kd-doc-mode .kd-sheet-box {
+.kd-mirror-stage {
+  display: none;
   width: 100%;
-  overflow: hidden;
-  background: #e2e8f0;
+  background: #475569;
   border-radius: 12px;
-  padding: 8px 0;
+  padding: 12px 0;
   box-sizing: border-box;
+  overflow: hidden;
 }
-body.kd-doc-mode .kd-sheet-inner {
+body.kd-doc-mode .kd-mirror-stage {
+  display: block;
+}
+.kd-mirror-paper {
   transform-origin: top left;
   background: #fff;
-  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
+  padding: 18px 22px;
 }
-body.kd-doc-mode .kd-sheet-inner table,
-body.kd-doc-mode .kd-sheet-inner th,
-body.kd-doc-mode .kd-sheet-inner td {
+.kd-mirror-paper table,
+.kd-mirror-paper th,
+.kd-mirror-paper td {
   word-break: normal !important;
   overflow-wrap: normal !important;
 }
 
-@media (max-width: 820px) {
-  body { padding-bottom: 88px !important; }
-  #kdPrintFab {
-    position: fixed !important;
-    right: 12px !important;
-    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
-    z-index: 9998 !important;
-  }
+/* Полноэкранный режим просмотра как при печати */
+body.kd-pm-fullscreen header,
+body.kd-pm-fullscreen #kdMobileDock,
+body.kd-pm-fullscreen .print-bar {
+  display: none !important;
+}
+body.kd-pm-fullscreen {
+  background: #1e293b !important;
+  padding: 10px !important;
+}
+body.kd-pm-fullscreen .kd-mirror-stage {
+  border-radius: 8px;
+}
+#kdExitPmFs {
+  display: none;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10002;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #0f172a;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+body.kd-pm-fullscreen #kdExitPmFs {
+  display: inline-flex;
 }
 
 @media print {
-  #kdMobileDock, #kdPrintFab, .kd-sheet-box::before { display: none !important; }
-  body.kd-doc-mode .kd-sheet-box { overflow: visible !important; background: none !important; padding: 0 !important; }
-  body.kd-doc-mode .kd-sheet-inner { transform: none !important; width: auto !important; height: auto !important; box-shadow: none !important; }
+  .kd-print-toolbar, .kd-mirror-stage, #kdExitPmFs, #kdMobileDock, #kdPrintFab {
+    display: none !important;
+  }
 }
-/* === END CLEAN DOC VIEW === */
+/* === END PRINT MIRROR === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1228,76 +1272,108 @@ body.kd-doc-mode .kd-sheet-inner td {
   <button type="button" data-kd-tab="f2" onclick="kdSwitchTab('f2')">№2</button>
   <button type="button" data-kd-tab="inv" onclick="kdSwitchTab('inv')">Счёт</button>
 </nav>
-<script id="kdCleanDocScript">
+<button id="kdExitPmFs" type="button" onclick="kdSetMirrorFullscreen(false)">✕ Закрыть</button>
+<script id="kdPrintMirrorScript">
 (function(){
   const DOC_TABS = ['r1', 'ks3', 'f2', 'inv'];
-  const WIDTHS = { r1: 1120, ks3: 1120, f2: 1120, inv: 794 };
-
-  // Убираем старые пустые обёртки, если остались в DOM
-  function unwrapOld(){
-    document.querySelectorAll('.kd-zoom-bar, .kd-fs-bar').forEach(n => n.remove());
-    document.querySelectorAll('.kd-doc-scaler').forEach(sc => {
-      const vp = sc.closest('.kd-doc-viewport');
-      if (vp && vp.parentNode) {
-        while (sc.firstChild) vp.parentNode.insertBefore(sc.firstChild, vp);
-        vp.remove();
-      }
-    });
-  }
+  const LANDSCAPE_W = 1122; // A4 альбомный в px
+  const PORTRAIT_W  = 794;  // A4 книжный в px
 
   function currentTab(){
     const active = document.querySelector('#kdMobileDock button.kd-active, button[data-tab].active');
     return active ? (active.getAttribute('data-kd-tab') || active.getAttribute('data-tab')) : 'edit';
   }
 
-  function fitDocs(){
-    unwrapOld();
+  function findDocSource(tab){
+    const map = { r1: '.r1-code', ks3: '.ks3-code', f2: '.f2-label' };
+    if (map[tab]) {
+      const marker = document.querySelector(map[tab]);
+      if (marker) {
+        return marker.closest('section, .card, .panel, .doc-wrap, .print-area, [id*="tab"], [class*="tab"]') || marker.parentElement;
+      }
+    }
+    const tables = Array.from(document.querySelectorAll('table')).filter(t => !t.closest('form, #kdMobileDock'));
+    return tables.length ? (tables[tables.length - 1].closest('section, .card, .panel, .doc-wrap') || tables[tables.length - 1].parentElement) : null;
+  }
+
+  function ensureStage(){
+    let toolbar = document.getElementById('kdPrintToolbar');
+    if (!toolbar) {
+      toolbar = document.createElement('div');
+      toolbar.id = 'kdPrintToolbar';
+      toolbar.className = 'kd-print-toolbar no-print';
+      toolbar.innerHTML =
+        '<button type="button" class="kd-pm-btn primary" onclick="kdSetMirrorFullscreen(true)">⛶ На весь экран</button>' +
+        '<button type="button" class="kd-pm-btn" onclick="window.print()">Печать / PDF</button>';
+    }
+    let stage = document.getElementById('kdMirrorStage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.id = 'kdMirrorStage';
+      stage.className = 'kd-mirror-stage no-print';
+      stage.innerHTML = '<div id="kdMirrorPaper" class="kd-mirror-paper"></div>';
+    }
+    const dock = document.getElementById('kdMobileDock');
+    if (dock && dock.parentNode) {
+      dock.parentNode.insertBefore(stage, dock);
+      dock.parentNode.insertBefore(toolbar, stage);
+    } else {
+      document.body.appendChild(toolbar);
+      document.body.appendChild(stage);
+    }
+    return { toolbar, stage, paper: document.getElementById('kdMirrorPaper') };
+  }
+
+  function renderMirror(){
     const tab = currentTab();
     const isDoc = DOC_TABS.includes(tab);
     document.body.classList.toggle('kd-doc-mode', isDoc);
-    if (!isDoc) return;
+    if (!isDoc) {
+      kdSetMirrorFullscreen(false);
+      return;
+    }
 
-    const baseW = WIDTHS[tab] || 1080;
-    const markers = document.querySelectorAll('.r1-code, .ks3-code, .f2-label');
-    const sheets = new Set();
+    const { stage, paper } = ensureStage();
+    const src = findDocSource(tab);
+    if (!src) return;
 
-    markers.forEach(m => {
-      const container = m.closest('section, .card, .panel, .doc-wrap, .print-area') || m.parentElement;
-      if (container && container.offsetParent !== null && !container.closest('#kdMobileDock, #kdPrintFab')) {
-        sheets.add(container);
-      }
+    const clone = src.cloneNode(true);
+    clone.querySelectorAll('button, .print-bar, .kd-zoom-bar, .kd-fs-bar, .no-print').forEach(el => el.remove());
+
+    const baseW = tab === 'inv' ? PORTRAIT_W : LANDSCAPE_W;
+    paper.innerHTML = '';
+    paper.style.width = baseW + 'px';
+    paper.style.transform = 'none';
+    paper.appendChild(clone);
+
+    // Скрываем сырые таблицы/редакторы в режиме просмотра, оставляя чистый лист
+    document.querySelectorAll('.kd-sheet-box, .kd-doc-viewport').forEach(el => {
+      el.style.display = 'none';
     });
 
-    sheets.forEach(el => {
-      let box = el.parentElement;
-      if (!box || !box.classList.contains('kd-sheet-box')) {
-        box = document.createElement('div');
-        box.className = 'kd-sheet-box';
-        el.parentNode.insertBefore(box, el);
-        box.appendChild(el);
-      }
-      el.classList.add('kd-sheet-inner');
-      el.style.transform = 'none';
-      el.style.width = baseW + 'px';
-      el.style.height = 'auto';
+    const stageW = Math.max(stage.clientWidth - 24, 260);
+    const scale = Math.min(1, stageW / baseW);
+    paper.style.transform = `scale(${scale.toFixed(4)})`;
 
-      const avail = Math.max(box.clientWidth - 12, 260);
-      const scale = Math.min(1, avail / baseW);
-      const h = el.scrollHeight || el.offsetHeight || 700;
-
-      el.style.transform = `scale(${scale.toFixed(4)})`;
-      box.style.height = Math.ceil(h * scale + 16) + 'px';
-    });
+    const realH = paper.scrollHeight || paper.offsetHeight || 720;
+    stage.style.height = Math.ceil(realH * scale + 24) + 'px';
   }
+
+  window.kdSetMirrorFullscreen = function(on){
+    document.body.classList.toggle('kd-pm-fullscreen', Boolean(on));
+    if (document.body.classList.contains('kd-doc-mode')) {
+      setTimeout(renderMirror, 60);
+    }
+  };
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-tab], [data-kd-tab]')) {
-      setTimeout(fitDocs, 50);
-      setTimeout(fitDocs, 180);
+      setTimeout(renderMirror, 60);
+      setTimeout(renderMirror, 220);
     }
   });
-  window.addEventListener('resize', () => setTimeout(fitDocs, 120));
-  window.addEventListener('load', () => setTimeout(fitDocs, 150));
+  window.addEventListener('resize', () => setTimeout(renderMirror, 120));
+  window.addEventListener('load', () => setTimeout(renderMirror, 200));
 })();
 </script>
 
