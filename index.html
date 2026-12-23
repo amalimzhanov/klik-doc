@@ -660,7 +660,7 @@
       maybeCommit(true); persist();
       const items={}; LS.keys().forEach(k=>{ items[k]=LS.get(k); });
       const blob=new Blob([JSON.stringify({ app:'smr-kabinet', version:2, exportedAt:new Date().toISOString(), items },null,2)],{type:'application/json'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='smr-kabinet-backup-'+today+'.json'; document.body.appendChild(a); a.click(); a.remove();
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='klik-doc-backup-'+today+'.json'; document.body.appendChild(a); a.click(); a.remove();
     }
     function importAll(file){
       const fr=new FileReader();
