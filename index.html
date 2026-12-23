@@ -716,6 +716,59 @@ html, body {
 }
 /* === END SAFE VIEWPORT FIX === */
 
+/* === F2 HEADER & CLIP FIX (KLIK-DOC) === */
+[data-doc="f2"],
+#tab-f2,
+#f2,
+#view-f2 {
+  position: relative;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+[data-doc="f2"] .doc-sheet,
+[data-doc="f2"] .f2-sheet,
+[data-doc="f2"] .f2-wrap,
+#tab-f2 .doc-sheet {
+  position: relative !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.kd-f2-corner-badge {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 5;
+  padding: 3px 8px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+[data-doc="f2"] table,
+[data-doc="f2"] th,
+[data-doc="f2"] td {
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+@media print {
+  .kd-f2-corner-badge {
+    top: 0 !important;
+    right: 0 !important;
+  }
+  [data-doc="f2"],
+  [data-doc="f2"] * {
+    overflow: visible !important;
+    max-width: none !important;
+  }
+}
+/* === END F2 HEADER & CLIP FIX === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1961,6 +2014,44 @@ html, body {
   window.addEventListener('load', () => setTimeout(syncOrient, 150));
   window.addEventListener('beforeprint', syncOrient);
   document.addEventListener('click', e => { if (e.target.closest('[data-tab], [data-kd-tab]')) setTimeout(syncOrient, 80); });
+})();
+</script>
+
+<script id="kdF2FixScript">
+(function(){
+  function fixF2(){
+    const roots = document.querySelectorAll('[data-doc="f2"], #tab-f2, #f2, #view-f2');
+    roots.forEach(root => {
+      const sheet = root.querySelector('.doc-sheet, .f2-sheet, .f2-wrap') || root;
+      if (!sheet.querySelector('.kd-f2-corner-badge')) {
+        const badge = document.createElement('div');
+        badge.className = 'kd-f2-corner-badge';
+        badge.textContent = 'Форма №2';
+        sheet.appendChild(badge);
+      }
+      const tbl = sheet.querySelector('table');
+      if (tbl) {
+        const avail = sheet.clientWidth || root.clientWidth || 0;
+        const needed = tbl.scrollWidth || 0;
+        if (avail > 0 && needed > avail) {
+          const scale = Math.max(0.55, Math.min(1, (avail - 16) / needed));
+          tbl.style.transformOrigin = 'top left';
+          tbl.style.transform = 'scale(' + scale.toFixed(3) + ')';
+          tbl.style.width = needed + 'px';
+          sheet.style.minHeight = Math.ceil((tbl.scrollHeight || 400) * scale + 48) + 'px';
+        } else {
+          tbl.style.transform = '';
+          tbl.style.width = '100%';
+        }
+      }
+    });
+  }
+  window.addEventListener('load', () => setTimeout(fixF2, 160));
+  window.addEventListener('resize', () => setTimeout(fixF2, 100));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab], [data-kd-tab]');
+    if (b && (b.dataset.tab === 'f2' || b.dataset.kdTab === 'f2')) setTimeout(fixF2, 90);
+  });
 })();
 </script>
 
