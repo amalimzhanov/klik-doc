@@ -1142,15 +1142,20 @@
     } catch (e) {}
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
+  function kdInitGate() {
     const saved = JSON.parse(localStorage.getItem(LS_USER) || "null");
     if (!saved || !saved.phone) {
       showGate("login");
     } else {
       checkStatus(saved.phone);
     }
-  });
-})();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", kdInitGate, { once: true });
+  } else {
+    kdInitGate();
+  }
+}})();
 </script>
 </body>
 </html>
