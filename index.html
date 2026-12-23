@@ -390,48 +390,75 @@ body.kd-doc-mode .kd-sheet-box:empty {
 }
 /* === END PREVIEW FIRST === */
 
-/* === INVOICE PRINT & VIEW FIX (KLIK-DOC) === */
-/* На странице счёт должен показывать всю таблицу без обрезки правых колонок */
+/* === RESPONSIVE VIEW FIX (KLIK-DOC) === */
+html, body {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+/* Книжный счёт: без min-width: 680px и без разъезжающейся рамки */
 body.kd-orient-portrait .kd-edge-frame,
 body.kd-orient-portrait .kd-preview-frame,
-body.kd-orient-portrait .kd-sheet-box {
-  overflow-x: auto !important;
-  overflow-y: visible !important;
-  max-height: none !important;
+body.kd-orient-portrait .kd-sheet-box,
+body.kd-orient-portrait .kd-doc-viewport {
+  width: 100% !important;
+  max-width: 794px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  overflow: visible !important;
   height: auto !important;
-  -webkit-overflow-scrolling: touch;
+  background: transparent !important;
+  padding: 0 !important;
 }
+
+body.kd-orient-portrait .kd-edge-sheet,
+body.kd-orient-portrait .kd-preview-sheet,
+body.kd-orient-portrait .kd-sheet-inner,
+body.kd-orient-portrait .kd-doc-scaler {
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+}
+
 body.kd-orient-portrait table {
-  min-width: 680px;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+
+body.kd-orient-portrait th,
+body.kd-orient-portrait td {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+/* Альбомные формы (Р-1, КС-3, №2): аккуратная рамка по ширине экрана */
+body.kd-orient-landscape .kd-edge-frame,
+body.kd-orient-landscape .kd-preview-frame,
+body.kd-orient-landscape .kd-sheet-box {
+  width: 100% !important;
+  max-width: 1160px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  overflow: hidden !important;
+  background: #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
 }
 
 @media print {
-  /* В печати убираем обрезку по высоте и ширине для счёта и всех форм */
-  html, body, main, section, .card, .panel, .box,
-  .kd-edge-frame, .kd-preview-frame, .kd-sheet-box, .kd-doc-viewport,
-  .kd-edge-sheet, .kd-preview-sheet, .kd-sheet-inner, .kd-doc-scaler {
-    overflow: visible !important;
-    max-width: none !important;
-    max-height: none !important;
-    height: auto !important;
-    transform: none !important;
-    position: static !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-  body.kd-orient-portrait table {
-    min-width: 0 !important;
+  body.kd-orient-portrait table,
+  body.kd-orient-landscape table {
+    table-layout: auto !important;
     width: 100% !important;
-    table-layout: fixed !important;
-    font-size: 10px !important;
-  }
-  body.kd-orient-portrait th,
-  body.kd-orient-portrait td {
-    padding: 4px 5px !important;
-    word-wrap: break-word !important;
   }
 }
-/* === END INVOICE FIX === */
+/* === END RESPONSIVE VIEW === */
 
 </style>
   <link rel="manifest" href="./manifest.json">
@@ -1685,39 +1712,53 @@ body.kd-orient-portrait table {
 })();
 </script>
 
-<script id="kdInvoiceFixScript">
+<script id="kdResponsiveViewScript">
 (function(){
-  function fixInvoicePrint(){
-    const isInv = document.body.classList.contains('kd-orient-portrait');
-    if (!isInv) return;
-    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-sheet-box, .kd-doc-viewport').forEach(el => {
-      el.dataset.kdPrevOverflow = el.style.overflow || '';
-      el.dataset.kdPrevHeight = el.style.height || '';
-      el.style.overflow = 'visible';
-      el.style.height = 'auto';
-    });
-    document.querySelectorAll('.kd-edge-sheet, .kd-preview-sheet, .kd-sheet-inner, .kd-doc-scaler').forEach(el => {
-      el.dataset.kdPrevTransform = el.style.transform || '';
-      el.dataset.kdPrevWidth = el.style.width || '';
-      el.style.transform = 'none';
-      el.style.width = '100%';
+  function normalizeViews(){
+    const isPortrait = document.body.classList.contains('kd-orient-portrait');
+    const isLandscape = document.body.classList.contains('kd-orient-landscape');
+
+    if (isPortrait) {
+      // На счёте убираем scale и фиксированную высоту обёрток, чтобы не резало правый край
+      document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-sheet-box, .kd-doc-viewport').forEach(el => {
+        el.style.height = 'auto';
+        el.style.overflow = 'visible';
+        el.style.padding = '0';
+      });
+      document.querySelectorAll('.kd-edge-sheet, .kd-preview-sheet, .kd-sheet-inner, .kd-doc-scaler').forEach(el => {
+        el.style.transform = 'none';
+        el.style.width = '100%';
+        el.style.height = 'auto';
+      });
+      return;
+    }
+
+    if (!isLandscape) return;
+
+    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-sheet-box').forEach(frame => {
+      const sheet = frame.firstElementChild;
+      if (!sheet || sheet.offsetParent === null) return;
+      const baseW = parseFloat(sheet.dataset.kdBaseW || sheet.scrollWidth || 1122);
+      sheet.dataset.kdBaseW = String(baseW);
+      sheet.style.transform = 'none';
+      sheet.style.width = baseW + 'px';
+      const avail = Math.max(frame.clientWidth - 12, 240);
+      const scale = Math.min(1, avail / baseW);
+      sheet.style.transformOrigin = 'top left';
+      sheet.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      const h = sheet.scrollHeight || sheet.offsetHeight || 700;
+      frame.style.height = Math.ceil(h * scale + 16) + 'px';
     });
   }
 
-  function restoreInvoicePrint(){
-    document.querySelectorAll('.kd-edge-frame, .kd-preview-frame, .kd-sheet-box, .kd-doc-viewport').forEach(el => {
-      if ('kdPrevOverflow' in el.dataset) el.style.overflow = el.dataset.kdPrevOverflow;
-      if ('kdPrevHeight' in el.dataset) el.style.height = el.dataset.kdPrevHeight;
-    });
-    document.querySelectorAll('.kd-edge-sheet, .kd-preview-sheet, .kd-sheet-inner, .kd-doc-scaler').forEach(el => {
-      if ('kdPrevTransform' in el.dataset) el.style.transform = el.dataset.kdPrevTransform;
-      if ('kdPrevWidth' in el.dataset) el.style.width = el.dataset.kdPrevWidth;
-    });
-    window.dispatchEvent(new Event('resize'));
-  }
-
-  window.addEventListener('beforeprint', fixInvoicePrint);
-  window.addEventListener('afterprint', restoreInvoicePrint);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tab], [data-kd-tab]')) {
+      setTimeout(normalizeViews, 70);
+      setTimeout(normalizeViews, 250);
+    }
+  });
+  window.addEventListener('resize', () => setTimeout(normalizeViews, 100));
+  window.addEventListener('load', () => setTimeout(normalizeViews, 180));
 })();
 </script>
 
