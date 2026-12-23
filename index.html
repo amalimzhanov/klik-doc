@@ -951,43 +951,5 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
-<!-- KLIK-DOC CLEAN FIELDS -->
-<script>
-(function(){
-  function hideByLabelText(prefixes, forceSelectZero) {
-    const nodes = Array.from(document.querySelectorAll("label, div, span, p, th, td"));
-    for (const el of nodes) {
-      if (el.children.length > 2) continue;
-      const t = (el.textContent || "").trim();
-      if (!prefixes.some(pr => t.startsWith(pr))) continue;
-      const ctrl = el.querySelector("select, input, textarea")
-        || (el.parentElement && el.parentElement.querySelector("select, input, textarea"));
-      const wrap = (ctrl && ctrl.closest(".field, .form-group, .col, .grid-item, .input-group, label"))
-        || el.closest(".field, .form-group, .col, .grid-item, .input-group")
-        || el.parentElement;
-      if (forceSelectZero && ctrl && ctrl.tagName === "SELECT" && ctrl.options.length > 0) {
-        ctrl.selectedIndex = 0;
-        ctrl.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      if (wrap && wrap !== document.body) {
-        wrap.style.display = "none";
-      }
-    }
-  }
-
-  function applyCleanFields() {
-    hideByLabelText(["Принимающая сторона в КС-3"], true);
-    hideByLabelText(["Должность и ФИО (справочно)"], false);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(applyCleanFields, 150));
-  } else {
-    setTimeout(applyCleanFields, 150);
-  }
-  setTimeout(applyCleanFields, 800);
-})();
-</script>
-
 </body>
 </html>
