@@ -539,6 +539,56 @@ body.kd-orient-portrait td {
 }
 /* === END PRINT ORIENTATION LOCK === */
 
+/* === R1 PRINT RESTORE (KLIK-DOC) === */
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  body.kd-orient-landscape .r1-wrap,
+  body.kd-orient-landscape [data-doc="r1"],
+  body.kd-orient-landscape .r1-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Строка договора в Р-1: не даём сжиматься в столбик */
+  body.kd-orient-landscape .r1-contract,
+  body.kd-orient-landscape .r1-contract *,
+  body.kd-orient-landscape [class*="contract"] {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+  }
+
+  body.kd-orient-landscape table {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  body.kd-orient-landscape th,
+  body.kd-orient-landscape td {
+    padding: 2px 4px !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Удерживаем блок подписей на том же листе */
+  body.kd-orient-landscape .r1-signs,
+  body.kd-orient-landscape .signatures,
+  body.kd-orient-landscape [class*="sign"] {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    margin-top: 6px !important;
+  }
+}
+/* === END R1 PRINT RESTORE === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
