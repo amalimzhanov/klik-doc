@@ -520,6 +520,25 @@ body.kd-orient-portrait td {
 }
 /* === END GOST CLEAN FIX === */
 
+/* === PRINT ORIENTATION LOCK (KLIK-DOC) === */
+@media print {
+  /* Защита от сжатия строки договора в Р-1 в столбик при печати */
+  body.kd-orient-landscape .r1-contract,
+  body.kd-orient-landscape [class*="contract"],
+  body.kd-orient-landscape tr,
+  body.kd-orient-landscape td,
+  body.kd-orient-landscape th {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  body.kd-orient-landscape table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+  }
+}
+/* === END PRINT ORIENTATION LOCK === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -1819,6 +1838,73 @@ body.kd-orient-portrait td {
   });
   window.addEventListener('resize', () => setTimeout(normalizeViews, 100));
   window.addEventListener('load', () => setTimeout(normalizeViews, 180));
+})();
+</script>
+
+<script id="kdPrintOrientationLock">
+(function(){
+  const LANDSCAPE = ['r1', 'ks3', 'f2'];
+  const PORTRAIT = ['inv'];
+
+  function detectActiveDocTab(){
+    const dockActive = document.querySelector('#kdMobileDock button.kd-active');
+    if (dockActive) {
+      const t = dockActive.getAttribute('data-kd-tab');
+      if (t) return t;
+    }
+    const topActive = document.querySelector('button[data-tab].active, [data-tab].is-active, [aria-selected="true"]');
+    if (topActive) {
+      const t = topActive.getAttribute('data-tab') || topActive.getAttribute('data-kd-tab');
+      if (t) return t;
+    }
+    if (document.querySelector('.r1-code:not([hidden])') && getComputedStyle(document.querySelector('.r1-code')).display !== 'none') return 'r1';
+    if (document.querySelector('.ks3-code:not([hidden])') && getComputedStyle(document.querySelector('.ks3-code')).display !== 'none') return 'ks3';
+    if (document.querySelector('.f2-label:not([hidden])') && getComputedStyle(document.querySelector('.f2-label')).display !== 'none') return 'f2';
+    return 'inv';
+  }
+
+  function applyPrintPageRule(tab){
+    const isPortrait = PORTRAIT.includes(tab);
+    const isLandscape = LANDSCAPE.includes(tab);
+    document.body.classList.toggle('kd-orient-portrait', isPortrait);
+    document.body.classList.toggle('kd-orient-landscape', isLandscape);
+
+    let st = document.getElementById('kdPrintPageStyle');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'kdPrintPageStyle';
+      document.head.appendChild(st);
+    }
+    if (isPortrait) {
+      st.textContent = '@media print { @page { size: A4 portrait; margin: 8mm; } }';
+    } else if (isLandscape) {
+      st.textContent = '@media print { @page { size: A4 landscape; margin: 8mm; } }';
+    } else {
+      st.textContent = '';
+    }
+  }
+
+  // Применяем правило прямо перед печатью (и при перехвате window.print)
+  const origPrint = window.print.bind(window);
+  window.print = function(){
+    applyPrintPageRule(detectActiveDocTab());
+    return origPrint();
+  };
+
+  window.addEventListener('beforeprint', () => {
+    applyPrintPageRule(detectActiveDocTab());
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab], [data-kd-tab]');
+    if (!btn) return;
+    const tab = btn.getAttribute('data-kd-tab') || btn.getAttribute('data-tab');
+    if (tab) applyPrintPageRule(tab);
+  });
+
+  window.addEventListener('load', () => {
+    applyPrintPageRule(detectActiveDocTab());
+  });
 })();
 </script>
 
