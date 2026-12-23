@@ -298,6 +298,23 @@
 }
 /* === END FIT WIDTH === */
 
+/* === HIDE TOP TABS ON MOBILE (KLIK-DOC) === */
+@media (max-width: 820px) {
+  header nav,
+  header .tabs,
+  header .nav-tabs,
+  header [role="tablist"],
+  header button[data-tab],
+  .print-bar {
+    display: none !important;
+  }
+  header {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+/* === END HIDE TOP TABS === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
