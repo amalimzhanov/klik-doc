@@ -202,6 +202,50 @@
     overflow-wrap: break-word !important;
   }
 </style>
+<style id="kd-simple-ui">
+  details.kd-fold {
+    margin: 10px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    padding: 8px 12px;
+  }
+  details.kd-fold > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: #334155;
+    list-style: none;
+  }
+  details.kd-fold[open] > summary {
+    margin-bottom: 8px;
+  }
+  .kd-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    font-size: 13px;
+  }
+  .kd-quick-bar button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kd-quick-bar button.secondary {
+    background: #fff;
+    color: #1e3a8a;
+  }
+</style>
 </head>
 <body>
 <!-- KLIK-DOC PWA WIDGET -->
@@ -951,5 +995,75 @@
       persist(); refreshSelects(); renderHistory(); updateCtxInfo(); renderAll();
     })();
   </script>
+<!-- KLIK-DOC SIMPLE UI -->
+<script>
+(function(){
+  function wrapSection(headingText, summaryText, openByDefault) {
+    const nodes = Array.from(document.querySelectorAll("h2, h3, div, section"));
+    const heading = nodes.find(el => {
+      if (el.closest("details.kd-fold")) return false;
+      const t = (el.textContent || "").trim();
+      return t === headingText || t.startsWith(headingText);
+    });
+    if (!heading || !heading.parentElement) return;
+    const parent = heading.parentElement;
+    const details = document.createElement("details");
+    details.className = "kd-fold";
+    if (openByDefault) details.open = true;
+    const summary = document.createElement("summary");
+    summary.textContent = summaryText;
+    details.appendChild(summary);
+
+    // Захватываем заголовок и следующие элементы до следующего крупного раздела
+    const siblings = Array.from(parent.children);
+    const idx = siblings.indexOf(heading);
+    if (idx === -1) return;
+    const toMove = [heading];
+    for (let i = idx + 1; i < siblings.length; i++) {
+      const s = siblings[i];
+      if (/^(1\.|2\.|3\.|4\.)/.test((s.textContent || "").trim())) break;
+      if (s.matches("h1, h2, h3")) break;
+      toMove.push(s);
+      if (toMove.length > 6) break;
+    }
+    parent.insertBefore(details, heading);
+    toMove.forEach(el => details.appendChild(el));
+  }
+
+  function addQuickBar() {
+    if (document.getElementById("kd-quick-bar")) return;
+    const firstTab = document.querySelector("#tab-fill, [data-tab='fill'], .tab-pane, main, body");
+    const anchor = document.querySelector("h1, .tabs, nav");
+    if (!anchor || !anchor.parentElement) return;
+    const bar = document.createElement("div");
+    bar.id = "kd-quick-bar";
+    bar.className = "kd-quick-bar";
+    bar.innerHTML = `
+      <span><strong>Быстрый старт:</strong> заполните название, БИН и работы — остальное можно не трогать.</span>
+      <button type="button" class="secondary" id="kd-toggle-all">Показать доп. поля</button>
+    `;
+    anchor.insertAdjacentElement("afterend", bar);
+    document.getElementById("kd-toggle-all").onclick = function() {
+      const folds = Array.from(document.querySelectorAll("details.kd-fold"));
+      const shouldOpen = folds.some(d => !d.open);
+      folds.forEach(d => d.open = shouldOpen);
+      this.textContent = shouldOpen ? "Скрыть доп. поля" : "Показать доп. поля";
+    };
+  }
+
+  function init() {
+    addQuickBar();
+    wrapSection("Данные и резервная копия", "Резервная копия и настройки (JSON)", false);
+    wrapSection("4. История документов", "История документов (свёрнуто)", false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(init, 150));
+  } else {
+    setTimeout(init, 150);
+  }
+})();
+</script>
+
 </body>
 </html>
