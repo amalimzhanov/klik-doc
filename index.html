@@ -182,29 +182,24 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Клик-Док">
   <meta name="google" content="notranslate">
-<style id="kd-ks3-fix">
-  *, *::before, *::after { box-sizing: border-box; }
-  body { overflow-x: hidden; }
-  table, thead, tbody, tr, th, td {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  table {
-    width: 100% !important;
-    table-layout: fixed !important;
-    border-collapse: collapse !important;
-  }
-  th, td {
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-  }
-</style>
 <script id="kd-reset-lang">
   try { localStorage.removeItem("kd_lang"); } catch (e) {}
 </script>
 <style id="kd-pwa-mobile-only">
   @media (min-width: 769px), (hover: hover) and (pointer: fine) {
     #kd-pwa-box { display: none !important; }
+  }
+</style>
+<style id="kd-ks3-fix">
+  *, *::before, *::after { box-sizing: border-box; }
+  body { overflow-x: hidden; }
+  table {
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  th, td {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
 </style>
 </head>
