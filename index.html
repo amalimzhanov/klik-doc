@@ -635,6 +635,33 @@ body.kd-orient-portrait td {
 }
 /* === END R1 CONTRACT FIX V2 === */
 
+/* === R1 BIN ALIGN FIX (KLIK-DOC) === */
+[data-kd-r1-bin-row] {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-end !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+[data-kd-r1-bin-left] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+[data-kd-r1-bin-box] {
+  flex: 0 0 210px !important;
+  width: 210px !important;
+  margin-left: auto !important;
+  text-align: center !important;
+}
+@media print {
+  [data-kd-r1-bin-box] {
+    flex: 0 0 210px !important;
+    width: 210px !important;
+    margin-left: auto !important;
+  }
+}
+/* === END R1 BIN ALIGN FIX === */
+
 </style>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -2027,6 +2054,31 @@ body.kd-orient-portrait td {
   window.addEventListener('beforeprint', tagR1Contract);
   window.addEventListener('load', () => setTimeout(tagR1Contract, 300));
   document.addEventListener('click', () => setTimeout(tagR1Contract, 120));
+})();
+</script>
+
+<script id="kdR1BinAlignScript">
+(function(){
+  function alignR1Bin(){
+    const nodes = document.querySelectorAll('*');
+    for (const el of nodes) {
+      if (el.children.length > 6) continue;
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt === 'ИИН/БИН' || txt.startsWith('ИИН/БИН ')) {
+        const box = el.closest('div, td, th') || el;
+        const row = box.parentElement;
+        if (!row || row.children.length < 2) continue;
+        row.setAttribute('data-kd-r1-bin-row', '1');
+        box.setAttribute('data-kd-r1-bin-box', '1');
+        Array.from(row.children).forEach(ch => {
+          if (ch !== box) ch.setAttribute('data-kd-r1-bin-left', '1');
+        });
+      }
+    }
+  }
+  window.addEventListener('load', () => setTimeout(alignR1Bin, 200));
+  window.addEventListener('beforeprint', alignR1Bin);
+  document.addEventListener('click', () => setTimeout(alignR1Bin, 120));
 })();
 </script>
 
