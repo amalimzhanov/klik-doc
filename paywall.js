@@ -3,7 +3,7 @@ const KlikDocPaywall = (() => {
   const OFFER_VERSION = 'v1.0';
   const WHATSAPP_PHONE = '77757375747';
   const OFFER_LOG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzP3EcvzL9JuvUviKf62q4YsLws-ZGTG1MpeRAj_piV8XkEAWZrw2nHKFkiSUX2YnV4/exec';
-  const KASPI_PAY_URL = 'https://pay.kaspi.kz/pay/jzalvgqf';
+  const KASPI_PAY_URL = 'https://pay.kaspi.kz/pay/diqevoyk';
 
   const PLANS = {
     monthly: { id: 'monthly', title: '2 000 ₸ / месяц', days: 30, amountKzt: 2000 },
