@@ -304,3 +304,21 @@ const KlikDocPaywall = (() => {
     refreshAccess
   };
 })();
+
+
+/* kd-print-fix */
+(function () {
+  if (!window.KlikDocPaywall) return;
+  const origGuard = window.KlikDocPaywall.guardDocumentAction;
+  window.KlikDocPaywall.guardDocumentAction = async function (runAction, kind) {
+    try {
+      if (typeof window.KlikDocPaywall.refreshAccess === "function") {
+        await window.KlikDocPaywall.refreshAccess();
+      }
+    } catch (_) {}
+    if (typeof origGuard === "function") {
+      return origGuard.call(this, runAction, kind);
+    }
+    if (typeof runAction === "function") runAction("paid");
+  };
+})();
