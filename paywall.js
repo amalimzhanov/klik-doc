@@ -25,15 +25,15 @@ const KlikDocPaywall = (() => {
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { demoUsed: 0, license: null, selectedPlan: 'halfyear' };
+      if (!raw) return { demo: {}, license: null, selectedPlan: 'halfyear' };
       const parsed = JSON.parse(raw);
       return {
-        demoUsed: Number(parsed.demoUsed) || 0,
+        demo: parsed.demo || (parsed.demoUsed ? { print: 1, fix: 1 } : {}),
         license: parsed.license || null,
         selectedPlan: parsed.selectedPlan || 'halfyear',
       };
     } catch {
-      return { demoUsed: 0, license: null, selectedPlan: 'halfyear' };
+      return { demo: {}, license: null, selectedPlan: 'halfyear' };
     }
   }
 
@@ -49,17 +49,17 @@ const KlikDocPaywall = (() => {
     return Date.now() < Number(lic.expiresAt);
   }
 
-  function canGenerateDocument() {
+  // Демо: 1 печать/PDF и 1 фиксация в истории
+  function canGenerateDocument(kind = 'print') {
     const state = loadState();
     if (hasActiveLicense(state)) return { allowed: true, mode: 'paid' };
-    if (state.demoUsed < 1) return { allowed: true, mode: 'demo' };
+    if (!state.demo[kind]) return { allowed: true, mode: 'demo' };
     return { allowed: false, mode: 'locked' };
   }
 
-  function consumeDemoIfNeeded(mode) {
-    if (mode !== 'demo') return;
+  function consumeDemo(kind) {
     const state = loadState();
-    state.demoUsed = Math.max(state.demoUsed, 1);
+    state.demo[kind] = 1;
     saveState(state);
   }
 
@@ -157,10 +157,10 @@ const KlikDocPaywall = (() => {
     const backdrop = document.createElement('div');
     backdrop.id = 'kd-paywall-backdrop';
     backdrop.style.cssText =
-      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:14px;font-family:system-ui,-apple-system,sans-serif;overflow-y:auto;';
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.78);padding:14px;font-family:system-ui,-apple-system,sans-serif;overflow-y:auto;';
 
     backdrop.innerHTML = `
-      <div style="width:100%;max-width:440px;background:#101412;color:#f3f6f4;border:1px solid #24332c;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+      <div style="margin:auto;width:100%;max-width:440px;background:#101412;color:#f3f6f4;border:1px solid #24332c;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:11px;color:#f5a623;font-weight:700;letter-spacing:.05em">ДЕМО ИСЧЕРПАНО</span>
           <button id="kd-close-modal" type="button" style="background:none;border:0;color:#9fb0a8;cursor:pointer;font-size:13px">✕</button>
@@ -201,7 +201,7 @@ const KlikDocPaywall = (() => {
 
         <div style="display:flex;gap:8px">
           <input id="kd-code-input" type="text" placeholder="Введите код доступа"
-            style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #2d3d35;background:#0b0e0c;color:#fff;font-size:14px" />
+            style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #2d3d35;background:#0b0e0c;color:#fff;font-size:16px" />
           <button id="kd-code-submit" type="button"
             style="padding:10px 14px;border-radius:10px;border:0;background:#f5a623;color:#101412;font-weight:700;cursor:pointer;white-space:nowrap">
             Активировать
@@ -262,14 +262,13 @@ const KlikDocPaywall = (() => {
     });
   }
 
-  async function guardDocumentAction(runAction) {
-    const check = canGenerateDocument();
-    if (check.allowed) {
-      consumeDemoIfNeeded(check.mode);
-      return await runAction(check.mode);
-    }
-    openPaywallModal(async () => { await runAction('paid'); });
-    return null;
+  function guardDocumentAction(runAction, kind = 'print') {
+    const check = canGenerateDocument(kind);
+    if (!check.allowed) return openPaywallModal(() => runAction('paid'));
+    // без await: iPhone открывает печать только прямо из нажатия
+    const result = runAction(check.mode);
+    if (check.mode === 'demo' && result !== false) consumeDemo(kind);
+    return result;
   }
 
   return { canGenerateDocument, hasActiveLicense, guardDocumentAction, openPaywallModal };
