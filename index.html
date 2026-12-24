@@ -1151,25 +1151,34 @@
   go(0);
 })();
 </script>
-<style id="kd-fit-print">@media print { .r1-page,.ks3-page,.f2-page,.inv-page { zoom:1 !important; } }</style>
+<style id="kd-fit-screen">
+  /* только экран: transform сохраняет тонкие линии таблиц на iPhone, печать не затрагивается */
+  @media screen { .kd-scaled { transform:scale(var(--k)); transform-origin:0 0; margin:0 var(--mr) var(--mb) 0 !important; } }
+</style>
 <script id="kd-fit">
 (function () {
   // На экране телефона лист уменьшается целиком по ширине; формат печати не меняется
   function fit() {
     document.querySelectorAll('.r1-page,.ks3-page,.f2-page,.inv-page').forEach((page) => {
-      page.style.zoom = '';
+      page.classList.remove('kd-scaled');
       const wrap = page.parentElement;
+      wrap.style.overflow = '';
       if (window.innerWidth > 899 || !wrap.clientWidth) return;
       const css = getComputedStyle(wrap);
       const room = wrap.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
       const width = Math.max(page.offsetWidth, page.scrollWidth);
-      if (width > room) page.style.zoom = room / width;
+      if (width <= room) return;
+      const k = room / width;
+      page.style.setProperty('--k', k);
+      page.style.setProperty('--mr', -(page.offsetWidth * (1 - k)) + 'px');
+      page.style.setProperty('--mb', -(page.offsetHeight * (1 - k)) + 'px');
+      page.classList.add('kd-scaled');
+      wrap.style.overflow = 'hidden';
     });
   }
   const show = window.showTab;
   window.showTab = function (name) { show(name); fit(); };
   window.addEventListener('resize', fit);
-  window.addEventListener('afterprint', fit);
 })();
 </script>
 <script src="./paywall.js?v=5"></script>
