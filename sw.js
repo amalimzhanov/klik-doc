@@ -1,4 +1,4 @@
-const CACHE = "klik-doc-v1798153400";
+const CACHE = "klik-doc-v1798154000";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.json"])));
   self.skipWaiting();

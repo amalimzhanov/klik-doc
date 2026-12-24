@@ -1098,6 +1098,59 @@
   <button type="button" data-kd-tab="f2" onclick="showTab('f2')">№2</button>
   <button type="button" data-kd-tab="inv" onclick="showTab('inv')">Счёт</button>
 </nav>
+<style id="kd-ui">
+  .tabs button[data-tab], #kdMobileDock button { --c:#2563eb; border:2px solid var(--c); color:var(--c); background:#fff; border-radius:12px; font-weight:800; }
+  [data-tab="r1"], [data-kd-tab="r1"] { --c:#059669 !important; }
+  [data-tab="ks3"], [data-kd-tab="ks3"] { --c:#d97706 !important; }
+  [data-tab="f2"], [data-kd-tab="f2"] { --c:#7c3aed !important; }
+  [data-tab="inv"], [data-kd-tab="inv"] { --c:#dc2626 !important; }
+  .tabs button[data-tab].active, #kdMobileDock button.active { background:var(--c); border-color:var(--c); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  #kdMobileDock button::before { display:block; font-size:19px; line-height:1.3; }
+  #kdMobileDock [data-kd-tab="edit"]::before { content:"✏️"; }
+  #kdMobileDock [data-kd-tab="r1"]::before { content:"📄"; }
+  #kdMobileDock [data-kd-tab="ks3"]::before { content:"📊"; }
+  #kdMobileDock [data-kd-tab="f2"]::before { content:"🧱"; }
+  #kdMobileDock [data-kd-tab="inv"]::before { content:"💳"; }
+  #kd-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px; }
+  #kd-steps button { min-height:52px; padding:6px 4px; border-radius:12px; }
+  #kd-steps button b { display:block; font-size:17px; }
+  #kd-steps button.on { background:#0f172a; border-color:#0f172a; color:#fff; }
+  #kd-step-nav { display:flex; gap:8px; margin-bottom:14px; }
+  #kd-step-nav button { flex:1; min-height:50px; font-size:15px; border-radius:12px; }
+  @media screen and (max-width:899px) { body { padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important; } #kd-install { bottom:calc(84px + env(safe-area-inset-bottom)) !important; } }
+</style>
+<script id="kd-wizard">
+(function () {
+  const tab = document.getElementById('tab-edit');
+  const [data, contractor, customer, rows, history] = tab.querySelectorAll(':scope > .card');
+  const steps = [[contractor, data], [customer], [rows, history]];
+  const names = ['Подрядчик', 'Заказчик', 'Работы'];
+  const bar = document.createElement('div'); bar.id = 'kd-steps';
+  const nav = document.createElement('div'); nav.id = 'kd-step-nav';
+  let cur = 0;
+  function go(n) {
+    cur = n;
+    steps.forEach((cards, i) => cards.forEach((c) => c.classList.toggle('hidden', i !== n)));
+    [...bar.children].forEach((b, i) => b.classList.toggle('on', i === n));
+    back.style.display = n ? '' : 'none';
+    next.style.display = n < 2 ? '' : 'none';
+    window.scrollTo(0, 0);
+  }
+  function btn(parent, html, cls, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.innerHTML = html; b.addEventListener('click', fn);
+    parent.appendChild(b);
+    return b;
+  }
+  names.forEach((n, i) => btn(bar, '<b>' + (i + 1) + '</b>' + n, '', () => go(i)));
+  const back = btn(nav, '← Назад', '', () => go(cur - 1));
+  const next = btn(nav, 'Далее →', 'primary', () => go(cur + 1));
+  contractor.before(data);
+  tab.prepend(bar);
+  contractor.after(customer, rows, history, nav, data);
+  go(0);
+})();
+</script>
 <script src="./paywall.js?v=5"></script>
 
 <script src="./pwa-install.js?v=1798152900"></script>
