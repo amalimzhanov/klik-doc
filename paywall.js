@@ -1,7 +1,7 @@
 const KlikDocPaywall = (() => {
   const STORAGE_KEY = 'klikdoc_paywall_v3';
   const OFFER_VERSION = 'v1.0';
-  const WHATSAPP_PHONE = '77757375747';
+  const WHATSAPP_PHONE = '77778079437';
   const OFFER_LOG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzP3EcvzL9JuvUviKf62q4YsLws-ZGTG1MpeRAj_piV8XkEAWZrw2nHKFkiSUX2YnV4/exec';
   const KASPI_PAY_URL = 'https://pay.kaspi.kz/pay/diqevoyk';
 
