@@ -214,85 +214,21 @@
     }
   </style>
   <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Клик-Док">
   <meta name="google" content="notranslate">
 <script id="kd-reset-lang">
   try { localStorage.removeItem("kd_lang"); } catch (e) {}
 </script>
-<style id="kd-pwa-mobile-only">
-  @media (min-width: 769px), (hover: hover) and (pointer: fine) {
-    #kd-pwa-box { display: none !important; }
-  }
-</style>
+
 
 </head>
 <body>
-<!-- KLIK-DOC PWA WIDGET -->
-<div id="kd-pwa-box" style="display:none;margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:#0f172a;color:#fff;gap:10px;align-items:center;justify-content:space-between;font-family:system-ui,-apple-system,sans-serif;font-size:13px">
-  <div style="flex:1;min-width:0"><strong>Клик-Док на экране</strong><div style="opacity:.8;font-size:12px">Быстрый доступ как иконка</div></div>
-  <button type="button" id="kd-install-btn" style="padding:7px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap">Добавить</button>
-  <button type="button" id="kd-pwa-close" aria-label="Закрыть" style="padding:4px 8px;border-radius:6px;border:0;background:transparent;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer">×</button>
-</div>
-<script>
-(function(){
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  }
-  const box = document.getElementById("kd-pwa-box");
-  const btn = document.getElementById("kd-install-btn");
-  const closeBtn = document.getElementById("kd-pwa-close");
-  if (!box) return;
-
-  const isStandalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
-  let isHidden = false;
-  try { isHidden = localStorage.getItem("kd_pwa_hide") === "1"; } catch (e) {}
-
-  // Не показываем, если уже открыто как приложение или пользователь закрыл плашку
-  const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || window.innerWidth <= 768;
-  if (isMobile && !isStandalone && !isHidden) {
-    box.style.display = "flex";
-  }
-
-  let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (isMobile && !isStandalone && !isHidden) box.style.display = "flex";
-  });
-  window.addEventListener("appinstalled", () => {
-    box.style.display = "none";
-    try { localStorage.setItem("kd_pwa_hide", "1"); } catch (e) {}
-  });
-
-  if (closeBtn) {
-    closeBtn.onclick = () => {
-      box.style.display = "none";
-      try { localStorage.setItem("kd_pwa_hide", "1"); } catch (e) {}
-    };
-  }
-  if (btn) {
-    btn.onclick = async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        return;
-      }
-      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      alert(isIOS
-        ? "На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“» → «Добавить»."
-        : "В меню браузера (⋮) выберите «Добавить на главный экран» или «Установить приложение»."
-      );
-    };
-  }
-})();
-</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 
 <header>
     <div class="head-in">
@@ -712,6 +648,7 @@
       const s=getState();
       const num=String(s.d.num||'').trim();
       if(!num){ toast('Укажите номер документа'); return false; }
+      if(!(s.total>0)){ toast('Заполните работы: сумма документа 0'); return false; }
       const pair=pairKey(ctx), cnt=getCnt(pair);
       const entry={ num, date:s.d.date, period:s.d.period, dog:dogFull(s.d), total:s.total, savedAt:new Date().toISOString(), snapshot:{ z:readZ(), d:readD(), rows:readRows() } };
       const i=cnt.history.findIndex(x=>x.num===num);
@@ -1052,7 +989,7 @@
         <div style="background:#fff;max-width:400px;width:100%;border-radius:16px;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);">
           <h2 style="margin:0 0 8px;color:#b91c1c;font-size:20px;">Доступ ограничен</h2>
           <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.5;">${msg || "Ваш доступ приостановлен или истёк срок тарифа. Для продления свяжитесь с нами в WhatsApp."}</p>
-          <a href="https://wa.me/77778079437?text=Здравствуйте!%20Хочу%20продлить%20доступ%20к%20Клик-Док.%20Мой%20номер:%20${encodeURIComponent(saved.phone||'')}" target="_blank" style="display:block;background:#16a34a;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px;">Написать в WhatsApp</a>
+          <a href="https://wa.me/77757375747?text=Здравствуйте!%20Хочу%20продлить%20доступ%20к%20Клик-Док.%20Мой%20номер:%20${encodeURIComponent(saved.phone||'')}" target="_blank" style="display:block;background:#16a34a;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px;">Написать в WhatsApp</a>
           <button id="kd-gate-relogin" style="width:100%;background:#f1f5f9;color:#334155;border:none;padding:10px;border-radius:10px;cursor:pointer;font-size:14px;">Ввести другой номер</button>
         </div>`;
       el.querySelector("#kd-gate-relogin").onclick = () => {
@@ -1148,6 +1085,6 @@
 </nav>
 <script src="./paywall.js?v=5"></script>
 
-<script src="./pwa-install.js?v=1798077835"></script>
+<script src="./pwa-install.js?v=1798152900"></script>
 </body>
 </html>
