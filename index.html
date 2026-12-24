@@ -970,6 +970,16 @@
     return d;
   }
 
+  // Показ номера всегда в виде +7 7XX XXX XX XX (в таблицу уходит прежний формат 8XXXXXXXXXX)
+  function fmtPhone(v) {
+    v = String(v || "");
+    let d = v.startsWith("+7") ? v.slice(2).replace(/\D/g, "") : v.replace(/\D/g, "");
+    if (d.length > 10 && (d[0] === "7" || d[0] === "8")) d = d.slice(1);
+    if (d[0] === "8") d = d.slice(1);
+    d = d.slice(0, 10);
+    return "+7 " + [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join(" ");
+  }
+
   function ensureOverlay() {
     let el = document.getElementById("kd-gate-overlay");
     if (!el) {
@@ -1003,19 +1013,24 @@
         <h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">Вход в Клик-Док</h2>
         <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Введите данные один раз, чтобы активировать доступ.</p>
         <input id="kd-g-name" placeholder="Ваше имя" value="${saved.name||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
-        <input id="kd-g-phone" type="tel" placeholder="Телефон / WhatsApp (87...)" value="${saved.phone||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
+        <input id="kd-g-phone" type="tel" placeholder="+7 7XX XXX XX XX" autocomplete="tel" value="${fmtPhone(saved.phone)}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
         <input id="kd-g-company" placeholder="Компания (ТОО / ИП)" value="${saved.company||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
         <input id="kd-g-bin" placeholder="БИН / ИИН (12 цифр)" value="${saved.bin||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
         <div id="kd-g-err" style="color:#dc2626;font-size:13px;margin-bottom:10px;display:none;"></div>
         <button id="kd-g-btn" style="width:100%;background:#2563eb;color:#fff;border:none;padding:13px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">Войти</button>
       </div>`;
+    const phoneInput = el.querySelector("#kd-g-phone");
+    phoneInput.addEventListener("input", () => {
+      const f = fmtPhone(phoneInput.value);
+      if (f !== phoneInput.value) phoneInput.value = f;
+    });
     el.querySelector("#kd-g-btn").onclick = async () => {
       const name = el.querySelector("#kd-g-name").value.trim();
       const phone = normPhone(el.querySelector("#kd-g-phone").value);
       const company = el.querySelector("#kd-g-company").value.trim();
       const bin = el.querySelector("#kd-g-bin").value.replace(/\D/g, "");
       const err = el.querySelector("#kd-g-err");
-      if (!name || phone.length < 10) {
+      if (!name || phone.length !== 11) {
         err.textContent = "Укажите имя и корректный номер телефона.";
         err.style.display = "block";
         return;
