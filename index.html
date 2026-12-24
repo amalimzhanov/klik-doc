@@ -1235,6 +1235,122 @@
 }
 </style>
 <script>document.querySelectorAll('[data-tab="edit"],[data-kd-tab="edit"]').forEach(function(b){b.classList.add("active")});</script>
+<script id="kd-ocr">
+(function () {
+  // Заполнение реквизитов со скрина. Распознаётся на самом устройстве, картинка никуда не отправляется.
+  const LIB = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  const LAT = { А:'A', В:'B', Е:'E', К:'K', М:'M', Н:'H', О:'O', Р:'P', С:'C', Т:'T', Х:'X', У:'Y', З:'3' };
+  const latin = (v) => v.toUpperCase().replace(/[АВЕКМНОРСТХУЗ]/g, (c) => LAT[c]);
+  let lib;
+  function loadLib() {
+    return lib || (lib = new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = LIB; s.onload = ok;
+      s.onerror = () => { lib = null; s.remove(); fail(new Error('load')); };
+      document.head.appendChild(s);
+    }));
+  }
+
+  function parse(text) {
+    const lines = text.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const all = lines.join('\n');
+    const r = {};
+    const after = (re) => {
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(re);
+        if (m) return (lines[i].slice(m.index + m[0].length).replace(/^[\s:.\-—|]+/, '') || lines[i + 1] || '').trim();
+      }
+      return '';
+    };
+    const bin = all.match(/(?:БИН|ИИН|БСН|ЖСН|BIN)[^\d\n]{0,20}\n?((?:\d ?){12})(?!\d)/i) || all.match(/(?:^|[^\dA-ZА-Я])(\d{12})(?!\d)/i);
+    if (bin) r.bin = bin[1].replace(/\D/g, '');
+    for (const l of lines) {
+      const m = latin(l).replace(/ /g, '').match(/K[Z2]\d{2}[A-Z0-9]{16}/);
+      if (m) { r.iik = 'KZ' + m[0].slice(2); break; }
+    }
+    const bik = latin(all).match(/(?:^|[^A-Z0-9])([A-Z]{4}KZ[A-Z0-9]{2})(?![A-Z0-9])/);
+    if (bik) r.bik = bik[1];
+    const kbe = all.match(/К[бБ][еЕ][^\d\n]{0,8}(\d{2})(?!\d)/i), knp = all.match(/КНП[^\d\n]{0,8}(\d{3})(?!\d)/i);
+    if (kbe) r.kbe = kbe[1] + (knp ? ' / ' + knp[1] : '');
+    const org = lines.find((l) => /(^|[^А-ЯЁа-яё])(ТОО|ИП|ОСИ|КСК|ЖШС)(?![А-ЯЁа-яё])/.test(l));
+    if (org) r.name = org.slice(org.search(/(ТОО|ИП|ОСИ|КСК|ЖШС)(?![А-ЯЁа-яё])/)).replace(/[,;]?\s*(БИН|ИИН|БСН).*$/i, '').trim();
+    else r.name = after(/(наименование|получатель|бенефициар)(?!\S*банк)/i);
+    const bank = lines.find((l) => /(банк|bank)/i.test(l) && !/^банк( бенефициара| получателя)?\s*:?$/i.test(l));
+    if (bank) r.bank = bank.replace(/^(наименование )?банк( бенефициара| получателя)?\s*[:\-—]\s*/i, '').replace(/[,;]?\s*(БИК|BIC|SWIFT).*$/i, '').trim();
+    r.addr = after(/(юридический |юр\.? ?|фактический )?(адрес|мекенжай[ыі]?)/i) || (lines.find((l) => /^(РК,? )?г\. ?[А-ЯЁ]/.test(l)) || '');
+    const dir = all.match(/(Генеральный директор|Директор|Руководитель)\s*[:\-—]?\s*([А-ЯЁӘӨҰҮҚҒҢІҺ][а-яёәөұүқғңіһ\-]+ ?[А-ЯЁӘӨҰҮҚҒҢІҺ]\. ?(?:[А-ЯЁӘӨҰҮҚҒҢІҺ]\.?)?)/);
+    if (dir) { r.role = dir[1]; r.signer = dir[2]; }
+    return r;
+  }
+
+  const FIELDS = {
+    p: { bin:'p_bin', name:'p_name', addr:'p_addr', bank:'p_bank', iik:'p_iik', bik:'p_bik', kbe:'p_kbe', role:'p_role', signer:'p_signer' },
+    z: { bin:'z_bin', name:'z_name', addr:'z_addr' },
+  };
+  const LABELS = { bin:'БИН', name:'название', addr:'адрес', bank:'банк', iik:'ИИК', bik:'БИК', kbe:'КБе', role:'должность', signer:'подписант' };
+
+  function fill(who, data) {
+    const done = [];
+    // БИН первым: он переключает сохранённую пару реквизитов, остальное пишем поверх
+    Object.keys(FIELDS[who]).forEach((k) => {
+      const input = document.getElementById(FIELDS[who][k]);
+      if (!data[k] || !input) return;
+      input.value = data[k];
+      input.dispatchEvent(new Event(k === 'bin' ? 'change' : 'input', { bubbles: true }));
+      done.push(LABELS[k]);
+    });
+    return done;
+  }
+
+  const boxes = {};
+  let busy = false;
+  async function read(who, file) {
+    if (busy || !file) return;
+    const msg = boxes[who].querySelector('p');
+    busy = true;
+    try {
+      msg.textContent = 'Загружаю распознавание… в первый раз это дольше';
+      await loadLib();
+      msg.textContent = 'Читаю реквизиты…';
+      const worker = await window.Tesseract.createWorker(['rus', 'eng']);
+      let text;
+      try { text = (await worker.recognize(file)).data.text; } finally { await worker.terminate(); }
+      const done = fill(who, parse(text));
+      if (done.length) { window.saveProfile(); window.refreshSelects(); }
+      msg.textContent = done.length
+        ? 'Заполнено: ' + done.join(', ') + '. Обязательно проверьте цифры.'
+        : 'Реквизиты не найдены. Попробуйте скрин почётче.';
+    } catch (e) {
+      msg.textContent = 'Не получилось прочитать. Проверьте интернет и попробуйте ещё раз.';
+    } finally { busy = false; }
+  }
+
+  ['p', 'z'].forEach((who) => {
+    const card = document.getElementById(FIELDS[who].name).closest('.card');
+    const box = document.createElement('div');
+    box.className = 'kd-ocr';
+    box.innerHTML = '<button type="button">📷 Заполнить со скрина реквизитов</button><input type="file" accept="image/*" class="hidden" data-nopersist="1"><p></p>';
+    card.querySelector('h3').after(box);
+    const file = box.querySelector('input');
+    box.querySelector('button').addEventListener('click', () => file.click());
+    file.addEventListener('change', (e) => { e.stopPropagation(); read(who, file.files[0]); file.value = ''; });
+    boxes[who] = box;
+  });
+
+  // на компьютере скрин можно просто вставить (Cmd+V / Ctrl+V)
+  document.addEventListener('paste', (e) => {
+    const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+    const who = ['p', 'z'].find((w) => boxes[w].offsetParent);
+    if (item && who) { e.preventDefault(); read(who, item.getAsFile()); }
+  });
+})();
+</script>
+<style>
+  .kd-ocr { margin:0 0 14px; }
+  .kd-ocr button { width:100%; min-height:52px; border:1.5px dashed #2563eb; border-radius:14px; background:#f5f8ff; color:#1d4ed8; font-size:15px; font-weight:700; }
+  .kd-ocr p { margin:6px 2px 0; font-size:13px; color:#475569; }
+  .kd-ocr p:empty { display:none; }
+</style>
 <script src="./paywall.js?v=5"></script>
 
 <script src="./pwa-install.js?v=1798152900"></script>
