@@ -1351,6 +1351,43 @@
   .kd-ocr p { margin:6px 2px 0; font-size:13px; color:#475569; }
   .kd-ocr p:empty { display:none; }
 </style>
+<script id="kd-settings">
+(function () {
+  // Служебные кнопки собраны в один сворачиваемый блок «Настройки»
+  const bar = document.querySelector('button[onclick="exportAll()"]').parentElement;
+  const card = bar.closest('.card');
+  const by = (sel) => bar.querySelector('button[onclick="' + sel + '"]');
+  const items = [
+    ['exportAll()', '💾 Сохранить копию данных'],
+    ["el('importFile').click()", '📂 Восстановить из копии'],
+    ['hardReload()', '🔄 Обновить приложение'],
+    ['clearDraft()', '🗑 Очистить черновик'],
+  ];
+  items.forEach(([action, label]) => {
+    const b = by(action);
+    b.textContent = label;
+    b.classList.remove('primary', 'mini');
+    bar.appendChild(b);
+  });
+  const box = document.createElement('details');
+  box.id = 'kd-settings';
+  box.innerHTML = '<summary>⚙️ Настройки и резервная копия</summary>';
+  box.append(...card.children);
+  box.querySelector('h3').remove();
+  const note = box.querySelector('.note');
+  note.textContent = 'Данные хранятся только на этом устройстве. Сохраняйте копию, чтобы не потерять их.';
+  card.appendChild(box);
+})();
+</script>
+<style>
+  #kd-settings summary { cursor:pointer; list-style:none; font-weight:800; font-size:16px; display:flex; justify-content:space-between; }
+  #kd-settings summary::-webkit-details-marker { display:none; }
+  #kd-settings summary::after { content:"›"; color:#9ca3af; font-size:22px; line-height:1; }
+  #kd-settings[open] summary::after { transform:rotate(90deg); }
+  #kd-settings[open] summary { margin-bottom:12px; }
+  #kd-settings .ctx { display:none; }
+  #kd-settings .note { margin-top:10px; }
+</style>
 <script src="./paywall.js?v=5"></script>
 
 <script src="./pwa-install.js?v=1798152900"></script>
