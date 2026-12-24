@@ -627,10 +627,10 @@
     function refreshSelects(){
       const ex=el('sel_exec');
       const keys=LS.keys().filter(k=>/^prof:\d{12}$/.test(k));
-      ex.innerHTML='<option value="">— выбрать сохранённого исполнителя —</option>'+keys.map(k=>{ const p=LS.get(k)||{}; const b=k.slice(5); return `<option value="${b}"${b===ctx.pk?' selected':''}>${esc(p.name||'без названия')} · ${b}</option>`; }).join('');
+      ex.innerHTML='<option value="">Выбрать исполнителя</option>'+keys.map(k=>{ const p=LS.get(k)||{}; const b=k.slice(5); return `<option value="${b}"${b===ctx.pk?' selected':''}>${esc(p.name||'без названия')} · ${b}</option>`; }).join('');
       const cs=el('sel_cust');
       const list=ctx.pk!=='default' ? (LS.get('ctr:'+ctx.pk)||[]) : [];
-      cs.innerHTML='<option value="">— выбрать сохранённого заказчика —</option>'+list.map(c=>`<option value="${esc(c.bin)}"${c.bin===ctx.zk?' selected':''}>${esc(c.name||'без названия')} · ${esc(c.bin)}</option>`).join('');
+      cs.innerHTML='<option value="">Выбрать заказчика</option>'+list.map(c=>`<option value="${esc(c.bin)}"${c.bin===ctx.zk?' selected':''}>${esc(c.name||'без названия')} · ${esc(c.bin)}</option>`).join('');
     }
     function updateCtxInfo(){
       el('ctxInfo').textContent=`Исполнитель: ${ctx.pk==='default'?'default':ctx.pk} → Заказчик: ${ctx.zk==='default'?'default':ctx.zk}`;
@@ -1181,6 +1181,60 @@
   window.addEventListener('resize', fit);
 })();
 </script>
+<style id="kd-app-ui">
+@media screen and (max-width:899px) {
+  body { background:#f2f3f7 !important; -webkit-tap-highlight-color:transparent; }
+  header { background:#fff !important; color:#111827 !important; border-bottom:1px solid #e8eaef; box-shadow:none !important; }
+  header h1 { color:#111827 !important; font-size:20px !important; font-weight:800; letter-spacing:-.02em; }
+  #tab-edit .card { border:0; border-radius:20px; padding:18px 16px; box-shadow:0 1px 3px rgba(16,24,40,.07); }
+  #tab-edit .card h3 { font-size:19px; font-weight:800; letter-spacing:-.02em; margin-bottom:14px; }
+  #tab-edit .grid { gap:14px !important; }
+  #tab-edit label { font-size:13px; font-weight:600; color:#6b7280; margin-bottom:6px; }
+  #tab-edit label.chk { display:flex; align-items:center; gap:10px; color:#111827; }
+  #tab-edit input:not([type=checkbox]):not([type=file]), #tab-edit select, #tab-edit textarea {
+    width:100%; min-height:52px; font-size:16px; color:#111827; background:#f4f5f8; border:1.5px solid transparent; border-radius:14px; padding:12px 14px; }
+  #tab-edit select { -webkit-appearance:none; appearance:none; padding-right:40px; background:#f4f5f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  #tab-edit input:focus, #tab-edit select:focus, #tab-edit textarea:focus { outline:0; background-color:#fff; border-color:#2563eb; box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+  #tab-edit input[type=checkbox] { width:22px; height:22px; accent-color:#2563eb; }
+  #sel_exec, #sel_cust { background-color:#eef4ff !important; color:#1d4ed8 !important; font-weight:700; }
+  #tab-edit .row-card { border:1px solid #e8eaef; border-radius:16px; padding:14px; }
+  #tab-edit .bar { gap:10px; }
+  #tab-edit .bar button { flex:1 1 100%; min-height:48px; border:0; border-radius:14px; background:#f0f2f6; font-size:15px; }
+  #tab-edit .bar button.primary { background:#2563eb; }
+  #tab-edit .bar button.ok { background:#059669; }
+  #tab-edit .bar button.danger { background:#fef2f2; }
+  #tab-edit .row-card button { min-height:40px; border:0; border-radius:12px; background:#fef2f2; color:#dc2626; }
+
+  #kd-steps { gap:0 !important; background:#fff; border-radius:20px; padding:12px 6px; box-shadow:0 1px 3px rgba(16,24,40,.07); }
+  #kd-steps button { border:0 !important; background:none !important; color:#9ca3af !important; font-size:12px; min-height:52px; }
+  #kd-steps button b { width:32px; height:32px; margin:0 auto 4px; border-radius:50%; background:#eef0f4; font-size:14px; line-height:32px; }
+  #kd-steps button.on { color:#111827 !important; }
+  #kd-steps button.on b { background:#2563eb; color:#fff; box-shadow:0 4px 10px rgba(37,99,235,.35); }
+  #kd-step-nav button { min-height:54px; font-size:16px; border-radius:16px; border:0; }
+  #kd-step-nav button:not(.primary) { background:#e5e7ee; }
+
+  [id^=tab-] .no-print.bar button.primary { width:100%; min-height:52px; border-radius:16px; font-size:15px; }
+
+  #kdMobileDock { gap:0 !important; border-top:1px solid #e8eaef !important; padding:6px 4px calc(6px + env(safe-area-inset-bottom)) !important; }
+  #kdMobileDock button, #kdMobileDock button.active { border:0 !important; background:none !important; box-shadow:none !important; color:#8a90a0 !important; font-size:11px !important; font-weight:700; padding:2px !important; }
+  #kdMobileDock button::before { content:"" !important; width:52px; height:30px; margin:0 auto 3px; border-radius:15px; background:currentColor; -webkit-mask:var(--i) center/22px no-repeat; mask:var(--i) center/22px no-repeat; }
+  #kdMobileDock button.active { color:var(--c) !important; }
+  #kdMobileDock button.active::before { background:var(--i-on) center/22px no-repeat, var(--c); -webkit-mask:none; mask:none; }
+  #kdMobileDock [data-kd-tab="edit"] { --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4'/%3E%3C/svg%3E"); --i-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4'/%3E%3C/svg%3E"); }
+  #kdMobileDock [data-kd-tab="r1"] { --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4'/%3E%3C/svg%3E"); --i-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4'/%3E%3C/svg%3E"); }
+  #kdMobileDock [data-kd-tab="ks3"] { --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V11M12 21V4M19 21v-7'/%3E%3C/svg%3E"); --i-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V11M12 21V4M19 21v-7'/%3E%3C/svg%3E"); }
+  #kdMobileDock [data-kd-tab="f2"] { --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E"); --i-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E"); }
+  #kdMobileDock [data-kd-tab="inv"] { --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18v12H3zM3 10h18M7 15h4'/%3E%3C/svg%3E"); --i-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18v12H3zM3 10h18M7 15h4'/%3E%3C/svg%3E"); }
+  #tab-edit .row-card input, #tab-edit .row-card select { padding:10px !important; }
+  #tab-edit .row-card select { padding-right:24px !important; background-position:right 8px center !important; }
+  #tab-edit .row-card .grid { grid-template-columns:1fr 1fr !important; }
+  #tab-edit .row-card .grid > div { grid-column:auto !important; }
+  #tab-edit .row-card .grid > div:nth-child(2) { grid-column:1 / -1 !important; order:-1; }
+  #tab-edit .row-card label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sel_exec, #sel_cust { font-size:15px !important; text-overflow:ellipsis; }
+}
+</style>
+<script>document.querySelectorAll('[data-tab="edit"],[data-kd-tab="edit"]').forEach(function(b){b.classList.add("active")});</script>
 <script src="./paywall.js?v=5"></script>
 
 <script src="./pwa-install.js?v=1798152900"></script>
