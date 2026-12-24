@@ -1,26 +1,21 @@
 const KlikDocPaywall = (() => {
   const STORAGE_KEY = 'klikdoc_paywall_v2';
   const OFFER_VERSION = 'v1.0';
-  const WHATSAPP_PHONE = '77757375747'; // Замени на свой номер WhatsApp без +
-  const OFFER_LOG_ENDPOINT = ''; // Опционально: URL Google Apps Script Web App
+  const WHATSAPP_PHONE = '77757375747';
+  const OFFER_LOG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzP3EcvzL9JuvUviKf62q4YsLws-ZGTG1MpeRAj_piV8XkEAWZrw2nHKFkiSUX2YnV4/exec'; // Apps Script Web App (Code.gs)
+  const KASPI_PAY_URL = 'https://pay.kaspi.kz/pay/jzalvgqf';
 
-  const KASPI_LINKS = {
-    monthly: 'https://pay.kaspi.kz/REPLACE_MONTHLY_2000',
-    halfyear: 'https://pay.kaspi.kz/REPLACE_HALFYEAR_5000',
-    lifetime: 'https://pay.kaspi.kz/REPLACE_LIFETIME_10000',
-  };
+  // Ссылка одна на все тарифы: сумму покупатель вводит в Kaspi сам
+  const KASPI_LINKS = { monthly: KASPI_PAY_URL, halfyear: KASPI_PAY_URL, lifetime: KASPI_PAY_URL };
 
   const PLANS = {
-    monthly: { id: 'monthly', title: '2 000 ₸ / мес', days: 30, amountKzt: 2000, codeHint: 'KD-M-2000' },
-    halfyear: { id: 'halfyear', title: '5 000 ₸ / полгода', days: 180, amountKzt: 5000, codeHint: 'KD-6M-5000' },
-    lifetime: { id: 'lifetime', title: '10 000 ₸ / навсегда', days: null, amountKzt: 10000, codeHint: 'KD-LIFE-10000' },
+    monthly: { id: 'monthly', title: '2 000 ₸ / мес', days: 30, amountKzt: 2000 },
+    halfyear: { id: 'halfyear', title: '5 000 ₸ / полгода', days: 180, amountKzt: 5000 },
+    lifetime: { id: 'lifetime', title: '10 000 ₸ / навсегда', days: null, amountKzt: 10000 },
   };
 
-  const DEMO_CODES = {
-    'KD-M-2000': 'monthly',
-    'KD-6M-5000': 'halfyear',
-    'KD-LIFE-10000': 'lifetime',
-  };
+  // Прежние публичные тестовые коды больше не действуют
+  const OLD_TEST_CODES = ['KD-M-2000', 'KD-6M-5000', 'KD-LIFE-10000'];
 
   function loadState() {
     try {
@@ -43,7 +38,7 @@ const KlikDocPaywall = (() => {
 
   function hasActiveLicense(state = loadState()) {
     const lic = state.license;
-    if (!lic) return false;
+    if (!lic || OLD_TEST_CODES.includes(lic.code)) return false;
     if (lic.plan === 'lifetime') return true;
     if (!lic.expiresAt) return false;
     return Date.now() < Number(lic.expiresAt);
@@ -78,52 +73,41 @@ const KlikDocPaywall = (() => {
     return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
   }
 
+  function payload(action, extra) {
+    let user = {};
+    try { user = JSON.parse(localStorage.getItem('kd_leads_user_v1')) || {}; } catch {}
+    return JSON.stringify({
+      action, phone: user.phone || '', email: user.email || '', name: user.name || '',
+      company: user.company || '', bin: user.bin || '', code: '', plan: '',
+      offerVersion: OFFER_VERSION, acceptedAt: '', deviceId: getDeviceId(), ...extra,
+    });
+  }
+
+  function send(action, extra) {
+    fetch(OFFER_LOG_ENDPOINT, { method: 'POST', mode: 'no-cors', keepalive: true, body: payload(action, extra) })
+      .catch(() => {});
+  }
+
   async function verifyCode(code) {
     const normalized = String(code || '').trim().toUpperCase();
     if (!normalized) return { ok: false, error: 'Введите код доступа' };
 
-    if (OFFER_LOG_ENDPOINT) {
-      try {
-        const resp = await fetch(OFFER_LOG_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'verify',
-            code: normalized,
-            deviceId: getDeviceId(),
-            offerVersion: OFFER_VERSION,
-            userAgent: navigator.userAgent,
-          }),
-        });
-        const data = await resp.json();
-        if (!data || !data.ok) return { ok: false, error: (data && data.error) || 'Код не найден' };
-        const planMeta = PLANS[data.license.plan] || PLANS.monthly;
-        return {
-          ok: true,
-          license: {
-            code: data.license.code,
-            plan: data.license.plan,
-            title: planMeta.title,
-            amountKzt: data.license.amountKzt || planMeta.amountKzt,
-            activatedAt: data.license.activatedAt || Date.now(),
-            expiresAt: data.license.expiresAt || null,
-          },
-        };
-      } catch {
-        return { ok: false, error: 'Не удалось связаться с сервером проверки кода' };
-      }
+    try {
+      const resp = await fetch(OFFER_LOG_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload('activate', {
+          code: normalized, plan: loadState().selectedPlan,
+          acceptedAt: new Date().toISOString(), userAgent: navigator.userAgent,
+        }),
+      });
+      const data = await resp.json();
+      const meta = data && data.ok && PLANS[data.license.plan];
+      if (!meta) return { ok: false, error: (data && data.error) || 'Код не найден' };
+      return { ok: true, license: { ...data.license, title: meta.title, amountKzt: meta.amountKzt } };
+    } catch {
+      return { ok: false, error: 'Нет связи с сервером проверки. Попробуйте ещё раз.' };
     }
-
-    const planKey = DEMO_CODES[normalized];
-    if (!planKey) {
-      return { ok: false, error: 'Код не найден. Напишите в WhatsApp, чтобы получить код после оплаты.' };
-    }
-    const plan = PLANS[planKey];
-    const expiresAt = plan.days ? Date.now() + plan.days * 24 * 60 * 60 * 1000 : null;
-    return {
-      ok: true,
-      license: { code: normalized, plan: plan.id, title: plan.title, amountKzt: plan.amountKzt, activatedAt: Date.now(), expiresAt },
-    };
   }
 
   function recordOfferAcceptance(license) {
@@ -136,16 +120,6 @@ const KlikDocPaywall = (() => {
       userAgent: navigator.userAgent,
     };
     localStorage.setItem('klikdoc_offer_acceptance_v1', JSON.stringify(record));
-    if (OFFER_LOG_ENDPOINT) {
-      try {
-        fetch(OFFER_LOG_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          keepalive: true,
-          body: JSON.stringify({ action: 'acceptance', ...record }),
-        });
-      } catch {}
-    }
     return record;
   }
 
@@ -184,9 +158,9 @@ const KlikDocPaywall = (() => {
         </div>
 
         <div style="display:grid;gap:8px;margin-bottom:12px">
-          <a id="kd-kaspi-link" href="${KASPI_LINKS[selectedPlan] || buildWhatsAppUrl(selectedPlan)}" target="_blank" rel="noopener"
+          <a id="kd-kaspi-link" href="${KASPI_LINKS[selectedPlan]}" target="_blank" rel="noopener"
             style="display:block;text-align:center;text-decoration:none;padding:11px 14px;border-radius:10px;background:#f14635;color:#fff;font-weight:700;font-size:14px">
-            Оплатить в Kaspi Pay →
+            Оплатить в Kaspi Pay
           </a>
           <a id="kd-wa-link" href="${buildWhatsAppUrl(selectedPlan)}" target="_blank" rel="noopener"
             style="display:block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;background:#159A6E;color:#fff;font-weight:600;font-size:13px">
@@ -221,13 +195,19 @@ const KlikDocPaywall = (() => {
 
     function syncPlanUI() {
       waLink.href = buildWhatsAppUrl(selectedPlan);
-      if (kaspiLink) kaspiLink.href = KASPI_LINKS[selectedPlan] || buildWhatsAppUrl(selectedPlan);
+      kaspiLink.href = KASPI_LINKS[selectedPlan];
+      kaspiLink.textContent = `Оплатить ${PLANS[selectedPlan].amountKzt.toLocaleString('ru-RU')} ₸ в Kaspi Pay`;
       backdrop.querySelectorAll('.kd-plan-btn').forEach((btn) => {
         const active = btn.dataset.plan === selectedPlan;
         btn.style.boxShadow = active ? '0 0 0 1px #fff inset' : 'none';
       });
     }
     syncPlanUI();
+
+    // Заявка в таблицу: доступ не включает, статус pending
+    [kaspiLink, waLink].forEach((a) => a.addEventListener('click', () => {
+      send('request', { plan: selectedPlan, acceptedAt: checkEl.checked ? new Date().toISOString() : '' });
+    }));
 
     backdrop.querySelectorAll('.kd-plan-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
