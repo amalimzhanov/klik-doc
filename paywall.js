@@ -2,11 +2,11 @@ const KlikDocPaywall = (() => {
   const KEY = 'klikdoc_paywall_v2';
   const API = 'https://script.google.com/macros/s/AKfycbzP3EcvzL9JuvUviKf62q4YsLws-ZGTG1MpeRAj_piV8XkEAWZrw2nHKFkiSUX2YnV4/exec';
   const KASPI = 'https://pay.kaspi.kz/pay/jzalvgqf';
-  const PHONE = '77757375747';
+  const PHONE = '77778079437';
   const PLANS = {
     monthly: { name: 'Месяц', price: '2 000 ₸' },
     halfyear: { name: 'Полгода', price: '5 000 ₸' },
-    lifetime: { name: 'Навсегда', price: '10 000 ₸' },
+    year: { name: 'Год', price: '9 000 ₸' },
   };
 
   function load() {
