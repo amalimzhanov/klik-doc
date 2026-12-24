@@ -226,6 +226,27 @@
     #kd-pwa-box { display: none !important; }
   }
 </style>
+
+<style id="kd-dock-fix">
+html, body { max-width: 100% !important; overflow-x: hidden !important; }
+#kdMobileDock {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 9990 !important;
+  pointer-events: auto !important;
+}
+#kdMobileDock button {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 9991 !important;
+}
+@media print {
+  #kdMobileDock, #kd-dock-fix { display: none !important; }
+}
+</style>
+
 </head>
 <body>
 <!-- KLIK-DOC PWA WIDGET -->
@@ -1143,5 +1164,28 @@
   <button type="button" data-kd-tab="inv" onclick="showTab(\'inv\')">Счёт</button>
 </nav>
 <script src="./paywall.js?v=3"></script>
+
+<script id="kd-dock-switcher">
+(function () {
+  function syncDock(tab) {
+    if (!tab) return;
+    if (typeof window.showTab === 'function') {
+      try { window.showTab(tab); } catch (_) {}
+    }
+    document.querySelectorAll('#kdMobileDock button[data-tab], .tabs button[data-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('#kdMobileDock button[data-tab]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    syncDock(btn.getAttribute('data-tab'));
+  }, true);
+})();
+</script>
+
 </body>
 </html>
