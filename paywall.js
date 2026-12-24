@@ -1,7 +1,7 @@
 const KlikDocPaywall = (() => {
   const STORAGE_KEY = 'klikdoc_paywall_v2';
   const OFFER_VERSION = 'v1.0';
-  const WHATSAPP_PHONE = '77000000000'; // Замени на свой номер WhatsApp без +
+  const WHATSAPP_PHONE = '77757375747'; // Замени на свой номер WhatsApp без +
   const OFFER_LOG_ENDPOINT = ''; // Опционально: URL Google Apps Script Web App
 
   const KASPI_LINKS = {
