@@ -9,8 +9,12 @@
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f1f5f9; color:var(--ink); }
     header { background:var(--bg); color:#fff; padding:12px 16px; position:sticky; top:0; z-index:20; }
-    .head-in { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    .head-in { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:10px; align-items:center; }
     header h1 { margin:0; font-size:17px; }
+    .kd-logo { display:flex; align-items:center; gap:10px; font-size:24px !important; font-weight:800; letter-spacing:-.03em; line-height:1; }
+    .kd-logo img { display:block; border-radius:8px; }
+    .kd-logo b { font-weight:inherit; color:#7fb0ff; }
+    .head-in .tabs { justify-content:center; }
     .tabs { display:flex; gap:6px; flex-wrap:wrap; }
     button { border:1px solid var(--line); background:#fff; color:var(--ink); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -213,6 +217,7 @@
       table { max-width:100% !important; }
     }
   </style>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -232,7 +237,7 @@
 
 <header>
     <div class="head-in">
-      <h1>Клик-Док</h1>
+      <h1 class="kd-logo"><img src="./icon.svg" alt="" width="34" height="34"><span>Клик-<b>Док</b></span></h1>
       <div class="tabs">
         <button class="active" data-tab="edit" onclick="showTab('edit')">Заполнение</button>
         <button data-tab="r1" onclick="showTab('r1')">Форма Р-1</button>
@@ -1010,8 +1015,9 @@
     }
     el.innerHTML = `
       <div style="background:#fff;max-width:400px;width:100%;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);">
-        <h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">Вход в Клик-Док</h2>
-        <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Введите данные один раз, чтобы активировать доступ.</p>
+        <img src="./icon.svg" alt="" width="56" height="56" style="display:block;margin:0 auto 10px;border-radius:13px;">
+        <h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;text-align:center;">Вход в Клик-Док</h2>
+        <p style="margin:0 0 16px;color:#64748b;font-size:13px;text-align:center;">Введите данные один раз, чтобы активировать доступ.</p>
         <input id="kd-g-name" placeholder="Ваше имя" value="${saved.name||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
         <input id="kd-g-phone" type="tel" placeholder="+7 7XX XXX XX XX" autocomplete="tel" value="${fmtPhone(saved.phone)}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
         <input id="kd-g-company" placeholder="Компания (ТОО / ИП)" value="${saved.company||""}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;" />
@@ -1185,7 +1191,8 @@
 @media screen and (max-width:899px) {
   body { background:#f2f3f7 !important; -webkit-tap-highlight-color:transparent; }
   header { background:#fff !important; color:#111827 !important; border-bottom:1px solid #e8eaef; box-shadow:none !important; }
-  header h1 { color:#111827 !important; font-size:20px !important; font-weight:800; letter-spacing:-.02em; }
+  header h1 { color:#111827 !important; font-size:22px !important; }
+  .kd-logo b { color:#2563eb; }
   #tab-edit .card { border:0; border-radius:20px; padding:18px 16px; box-shadow:0 1px 3px rgba(16,24,40,.07); }
   #tab-edit .card h3 { font-size:19px; font-weight:800; letter-spacing:-.02em; margin-bottom:14px; }
   #tab-edit .grid { gap:14px !important; }
