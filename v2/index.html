@@ -1270,8 +1270,9 @@
   #kd-settings .ctx { display:none; }
   #kd-settings .note { margin-top:10px; }
 </style>
-<script>window.KlikDocPaywall={guardDocumentAction:function(run){return run("test");}};</script>
+<script>window.KlikDocPaywall={guardDocumentAction:function(run,kind){if(kind!=="fix"&&window.kdv2Number)window.kdv2Number();return run("test");}};</script>
 
 <script src="./bin-lookup.js?v=4"></script>
+<script src="./numbering.js?v=1"></script>
 </body>
 </html>
