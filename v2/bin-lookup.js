@@ -40,11 +40,45 @@
     const o = data && (data.obj !== undefined ? data.obj : data);
     if (!o || data.success === false || !o.name) throw fail('notfound');
     return {
-      name: o.name || '',
-      address: String(o.katoAddress || o.legalAddress || o.address || '').replace(/[,;]?\s*(тел|факс)[\s\S]*$/i, '').trim(),
+      name: shortName(o.name),
+      address: shortAddress(o.katoAddress || o.legalAddress || o.address),
       director: o.fio || o.director || '',
       oked: [o.okedCode, o.okedName].filter(Boolean).join(' '),
     };
+  }
+
+  // Единый вид реквизитов: «ТОО «Название»» и «г. Астана, р-н Есиль, ...» без индекса.
+  const FORMS = [
+    ['товарищество с ограниченной ответственностью', 'ТОО'],
+    ['товарищество с дополнительной ответственностью', 'ТДО'],
+    ['акционерное общество', 'АО'],
+    ['коммунальное государственное учреждение', 'КГУ'],
+    ['республиканское государственное учреждение', 'РГУ'],
+    ['государственное учреждение', 'ГУ'],
+    ['объединение собственников имущества', 'ОСИ'],
+    ['производственный кооператив', 'ПК'],
+  ];
+  function shortName(name) {
+    let out = String(name || '').trim();
+    for (const [full, abbr] of FORMS) out = out.replace(new RegExp(full, 'i'), abbr);
+    let open = true;
+    return out.replace(/[«»„“”"]/g, () => { const q = open ? '«' : '»'; open = !open; return q; });
+  }
+  const WORDS = [
+    ['город', 'г.'], ['район', 'р-н'], ['область', 'обл.'], ['микрорайон', 'мкр.'], ['улица', 'ул.'],
+    ['проспект', 'пр.'], ['переулок', 'пер.'], ['село', 'с.'], ['поселок', 'пос.'], ['посёлок', 'пос.'],
+    ['дом', 'д.'], ['квартира', 'кв.'], ['офис', 'оф.'],
+  ];
+  function shortAddress(address) {
+    let out = String(address || '')
+      .replace(/[,;]?\s*(тел|факс)[\s\S]*$/i, '')
+      .replace(/^\s*(Z\d{2}[A-Z0-9]{4}|\d{6})\s*,?\s*/i, '')
+      .replace(/^(Республика Казахстан|Казахстан)\s*,\s*/i, '')
+      .replace(/^\s*(Z\d{2}[A-Z0-9]{4}|\d{6})\s*,?\s*/i, '');
+    for (const [full, abbr] of WORDS) {
+      out = out.replace(new RegExp('(^|[\\s,])' + full + '(?=[\\s,]|$)', 'gi'), '$1' + abbr);
+    }
+    return out.trim();
   }
 
   const ERRORS = {
@@ -54,6 +88,8 @@
     server: 'Сервис проверки сейчас не работает. Заполните вручную.',
     network: 'Не удалось связаться с сервисом. Проверьте интернет или заполните вручную.',
   };
+
+  const HINT = 'По БИН находятся только организации. Для ИП введите данные вручную или нажмите «Заполнить со скрина реквизитов».';
 
   const $ = (id) => document.getElementById(id);
   function setValue(el, value) {
@@ -118,9 +154,10 @@
 
     input.addEventListener('input', () => {
       if (input.value.replace(/\D/g, '').length === 12) run(false);
-      else { seq++; last = ''; btn.disabled = false; say(''); }
+      else { seq++; last = ''; btn.disabled = false; say(HINT); }
     });
     btn.addEventListener('click', () => run(true));
+    say(HINT);
   }
 
   attach('p');
