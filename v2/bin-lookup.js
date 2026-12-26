@@ -71,7 +71,7 @@
   ];
   function shortAddress(address) {
     let out = String(address || '')
-      .replace(/[,;]?\s*(тел|факс)[\s\S]*$/i, '')
+      .replace(/[,;]?\s*(?<![а-яё])(тел\.|тел:|телефон|факс|тел(?=\s*\+?\d))[\s\S]*$/i, '')
       .replace(/^\s*(Z\d{2}[A-Z0-9]{4}|\d{6})\s*,?\s*/i, '')
       .replace(/^(Республика Казахстан|Казахстан)\s*,\s*/i, '')
       .replace(/^\s*(Z\d{2}[A-Z0-9]{4}|\d{6})\s*,?\s*/i, '');
@@ -79,6 +79,16 @@
       out = out.replace(new RegExp('(^|[\\s,])' + full + '(?=[\\s,]|$)', 'gi'), '$1' + abbr);
     }
     return out.trim();
+  }
+
+  // Тот же вид и для сохранённых реквизитов, и для введённых вручную.
+  function tidy() {
+    [['p_name', shortName], ['p_addr', shortAddress], ['z_name', shortName], ['z_addr', shortAddress]].forEach(([id, short]) => {
+      const el = $(id);
+      if (!el || !el.value) return;
+      const value = short(el.value);
+      if (value !== el.value) setValue(el, value);
+    });
   }
 
   const ERRORS = {
@@ -133,6 +143,7 @@
       try {
         const r = await lookup(bin);
         if (my !== seq || input.value.replace(/\D/g, '') !== bin) return;
+        tidy();
         const put = (id, value) => {
           const el = id && $(id);
           if (!el || !value) return;
@@ -148,6 +159,7 @@
         last = '';
         say((ERRORS[e.code] || ERRORS.server) + warn, '#b91c1c');
       } finally {
+        tidy();
         if (my === seq) btn.disabled = false;
       }
     }
@@ -162,4 +174,9 @@
 
   attach('p');
   attach('z');
+  ['p_name', 'p_addr', 'z_name', 'z_addr', 'sel_exec', 'sel_cust'].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener('change', () => setTimeout(tidy, 0));
+  });
+  setTimeout(tidy, 300);
 })();
