@@ -4,9 +4,8 @@ const KlikDocPaywall = (() => {
   const KASPI = 'https://pay.kaspi.kz/pay/jzalvgqf';
   const PHONE = '77778079437';
   const PLANS = {
-    monthly: { name: 'Месяц', price: '2 000 ₸' },
-    halfyear: { name: 'Полгода', price: '5 000 ₸' },
-    year: { name: 'Год', price: '9 000 ₸' },
+    monthly: { name: 'Месяц', price: '5 000 ₸' },
+    forever: { name: 'Навсегда', price: '20 000 ₸' },
   };
 
   function load() {
@@ -15,7 +14,7 @@ const KlikDocPaywall = (() => {
     return {
       demo: s.demo || (s.demoUsed ? { print: 1, fix: 1 } : {}),
       license: s.license || null,
-      selectedPlan: PLANS[s.selectedPlan] ? s.selectedPlan : 'halfyear',
+      selectedPlan: PLANS[s.selectedPlan] ? s.selectedPlan : 'forever',
     };
   }
   const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
