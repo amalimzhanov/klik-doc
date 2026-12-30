@@ -80,11 +80,11 @@ const KlikDocPaywall = (() => {
     box.innerHTML = `
       <style>
         #kd-paywall-backdrop{position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;padding:14px;background:rgba(0,0,0,.78);font-family:system-ui,-apple-system,sans-serif}
-        #kd-paywall-backdrop .kd-card{margin:auto;width:100%;max-width:420px;display:grid;gap:9px;padding:18px;border-radius:16px;background:#101412;color:#f3f6f4}
+        #kd-paywall-backdrop .kd-card{margin:auto;width:100%;max-width:420px;display:grid;gap:9px;padding:18px;border-radius:16px;background:#fff;color:#0f172a}
         #kd-paywall-backdrop .kd-card>*{box-sizing:border-box;margin:0}
-        #kd-paywall-backdrop button,#kd-paywall-backdrop a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #2d3d35;border-radius:10px;background:#171d1a;color:#fff;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+        #kd-paywall-backdrop button,#kd-paywall-backdrop a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
         #kd-paywall-backdrop button[data-plan]{justify-content:space-between}
-        #kd-paywall-backdrop button.kd-on{border-color:#fff}
+        #kd-paywall-backdrop button.kd-on{border:2px solid #2563eb;background:#eff6ff}
         #kd-paywall-backdrop .kd-off{opacity:.4}
       </style>
       <div class="kd-card">
@@ -92,10 +92,10 @@ const KlikDocPaywall = (() => {
         <p>Бесплатное демо использовано. Выберите тариф, оплатите и отправьте чек. Доступ включим после проверки оплаты.</p>
         ${Object.entries(PLANS).map(([id, p]) => `<button type="button" data-plan="${id}"><span>${p.name}</span><span>${p.price}</span></button>`).join('')}
         <label style="display:flex;gap:8px;font-size:13px"><input type="checkbox" id="kd-offer" style="width:auto;min-height:0"><span>Принимаю условия публичной оферты (v1.0)</span></label>
-        <a id="kd-kaspi" target="_blank" rel="noopener" style="background:#f14635"></a>
-        <a id="kd-wa" target="_blank" rel="noopener" style="background:#159A6E">Отправить чек и получить доступ в WhatsApp</a>
+        <a id="kd-kaspi" target="_blank" rel="noopener" style="background:#d92d20;color:#fff"></a>
+        <a id="kd-wa" target="_blank" rel="noopener" style="background:#0f7a55;color:#fff">Отправить чек и получить доступ в WhatsApp</a>
         <button type="button" id="kd-check">Я оплатил, проверить доступ</button>
-        <p id="kd-msg" style="min-height:18px;font-size:13px;color:#f5a623"></p>
+        <p id="kd-msg" style="min-height:18px;font-size:13px;color:#92400e"></p>
         <button type="button" id="kd-close">Закрыть</button>
       </div>`;
     document.body.appendChild(box);
